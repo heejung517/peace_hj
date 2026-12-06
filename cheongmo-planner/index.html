@@ -743,27 +743,46 @@
     padding-top: 0;
     padding-bottom: 0;
   }
+  /* 날짜 칸: iOS Safari에서 값 텍스트가 위로 쏠리지 않게 칸 높이의 세로 가운데에 맞춤 */
   input[type="date"].form-input {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
     -webkit-appearance: none;
     appearance: none;
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 12px;
     text-align: left;
-    padding-left: 12px;
+    line-height: normal;
   }
   input[type="date"].form-input::-webkit-date-and-time-value {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 1.4em;
     margin: 0;
     padding: 0;
     text-align: left;
-    line-height: 1.3;
+    line-height: normal;
   }
   input[type="date"].form-input::-webkit-datetime-edit {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
     margin: 0;
     padding: 0;
-    line-height: 1.3;
+    line-height: normal;
+  }
+  input[type="date"].form-input::-webkit-datetime-edit-fields-wrapper {
+    margin: 0;
+    padding: 0;
   }
   input[type="date"].form-input::-webkit-calendar-picker-indicator {
     margin: 0;
     padding: 0;
+    align-self: center;
   }
 
   .seg-group {
@@ -1121,7 +1140,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     </div>
 
     <div class="mocheong-bar" id="mocheongBar" hidden>
-      <span>📮 <strong>모청에게만 전달</strong> · <span id="mocheongText"></span></span>
+      <span>📮 <strong>모청 전달</strong> · <span id="mocheongText"></span></span>
     </div>
 
     <div class="sample-banner" id="sampleBanner" hidden>
@@ -1235,7 +1254,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="sMocheong">모청에게만 전달할 손님 (선택)</label>
+      <label class="form-label" for="sMocheong">모청 전달 손님 (선택)</label>
       <input class="form-input" id="sMocheong" placeholder="예: 이모, 삼촌, 직장 동기 2명">
       <p class="field-hint">적어 두면 화면 위쪽에 메모처럼 보여요.</p>
     </div>
