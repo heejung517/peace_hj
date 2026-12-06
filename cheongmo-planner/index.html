@@ -251,6 +251,28 @@
   }
   .mocheong-bar strong { color: var(--ink); font-weight: 600; }
   .mocheong-bar span { min-width: 0; overflow-wrap: anywhere; }
+  /* 막대를 누르면 설정에서 모청 전달 명단을 바로 고칠 수 있음 */
+  .mocheong-bar {
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+    border: 1px solid transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .mocheong-bar:active { background: var(--surface-2); }
+  .mocheong-bar:focus-visible { outline: none; border-color: var(--rose); }
+  .mocheong-edit {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+  .mocheong-empty { color: var(--ink-muted); }
 
   /* Tabs & Controls */
   .nav-tabs {
@@ -1251,9 +1273,10 @@ html, body { -webkit-text-size-adjust: 100%; }
       <div class="stat-row" id="statRow"></div>
     </div>
 
-    <div class="mocheong-bar" id="mocheongBar" hidden>
+    <button type="button" class="mocheong-bar" id="mocheongBar" aria-haspopup="dialog">
       <span>📮 <strong>모청 전달</strong> · <span id="mocheongText"></span></span>
-    </div>
+      <span class="mocheong-edit" aria-hidden="true">✎ 수정</span>
+    </button>
 
     <div class="sample-banner" id="sampleBanner" hidden>
       <span class="sb-title">지금은 샘플 데이터로 둘러보는 중이에요</span>
@@ -1778,12 +1801,11 @@ html, body { -webkit-text-size-adjust: 100%; }
     });
 
     const bar = document.getElementById("mocheongBar");
-    if (data.mocheong && data.mocheong.trim()) {
-      document.getElementById("mocheongText").textContent = data.mocheong.trim();
-      bar.hidden = false;
-    } else {
-      bar.hidden = true;
-    }
+    const barText = document.getElementById("mocheongText");
+    const moNames = data.mocheong && data.mocheong.trim() ? data.mocheong.trim() : "";
+    barText.textContent = moNames || "아직 없음";
+    barText.classList.toggle("mocheong-empty", !moNames);
+    bar.hidden = false;
 
     const banner = document.getElementById("sampleBanner");
     banner.hidden = !(data.isSample && !data.hintDismissed);
@@ -2312,6 +2334,15 @@ html, body { -webkit-text-size-adjust: 100%; }
   document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
   settingsBackdrop.addEventListener("click", function (e) {
     if (e.target === settingsBackdrop) closeSettings();
+  });
+
+  document.getElementById("mocheongBar").addEventListener("click", function () {
+    openSettings();
+    const field = document.getElementById("sMocheong");
+    if (field) {
+      field.focus();
+      try { field.select(); } catch (err) { /* 무시 */ }
+    }
   });
 
   document.getElementById("btnSave").addEventListener("click", function () {
