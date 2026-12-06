@@ -11,8 +11,7 @@
     width: 390px; height: 900px; overflow: hidden;
     background: #fff;
   }
-  /* iframe 폭 405 = 레이아웃 390 + 클래식 스크롤바 15 (폰의 오버레이 스크롤바 흉내) */
-  .phone iframe { width: 405px; height: 900px; border: 0; display: block; }
+  .phone iframe { width: 390px; height: 900px; border: 0; display: block; }
 </style>
 </head>
 <body>
@@ -30,6 +29,10 @@
   f.addEventListener('load', function () {
     var w = f.contentWindow, doc = f.contentDocument;
     w.addEventListener('error', function (e) { window.__errors.push('frame:' + e.message); });
+    // 폰처럼 스크롤바가 자리를 차지하지 않게 (레이아웃 폭 390 정확히 유지)
+    var sb = doc.createElement('style');
+    sb.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+    doc.head.appendChild(sb);
     var origErr = w.console.error;
     w.console.error = function () { window.__errors.push('frame-console:' + Array.prototype.join.call(arguments, ' ')); origErr.apply(w.console, arguments); };
     if (dark) {
