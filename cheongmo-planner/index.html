@@ -2157,7 +2157,7 @@ html, body { -webkit-text-size-adjust: 100%; }
 
   document.getElementById("btnClearAll").addEventListener("click", function () {
     armConfirm(this, "정말 전부 지울까요?", function () {
-      data = emptyData(data.weddingDate);
+      data = emptyData("");
       saveData();
       resetCalendarPosition();
       state.statusFilter = "전체";
