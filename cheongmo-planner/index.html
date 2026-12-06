@@ -1696,6 +1696,17 @@ html, body { -webkit-text-size-adjust: 100%; }
     return map;
   }
 
+  function firstPickDate(items, monthKey) {
+    const inMonth = items
+      .filter(function (it) { return it.date && monthKeyOf(it.date) === monthKey; })
+      .map(function (it) { return it.date; })
+      .sort();
+    if (!inMonth.length) return null;
+    const today = todayIso();
+    const upcoming = inMonth.filter(function (d) { return d >= today; });
+    return upcoming.length ? upcoming[0] : inMonth[inMonth.length - 1];
+  }
+
   function renderCalendar(items, container) {
     if (data.items.length === 0) {
       container.appendChild(makeEmptyCta({
@@ -1712,10 +1723,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     const m = Number(state.calMonth.slice(5, 7));
 
     if (!state.selectedDate || monthKeyOf(state.selectedDate) !== state.calMonth) {
-      const firstWithItem = items.filter(function (it) {
-        return it.date && monthKeyOf(it.date) === state.calMonth;
-      })[0];
-      state.selectedDate = firstWithItem ? firstWithItem.date : state.calMonth + "-01";
+      state.selectedDate = firstPickDate(items, state.calMonth) || state.calMonth + "-01";
     }
 
     const byDate = itemsByDate(items);
@@ -1794,9 +1802,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     Array.prototype.forEach.call(wrap.querySelectorAll(".cal-btn"), function (btn) {
       btn.addEventListener("click", function () {
         state.calMonth = btn.dataset.mo;
-        const evts = items.filter(function (it) { return it.date && monthKeyOf(it.date) === state.calMonth; });
-        const inMonth = evts.sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0];
-        state.selectedDate = inMonth ? inMonth.date : state.calMonth + "-01";
+        state.selectedDate = firstPickDate(items, state.calMonth) || state.calMonth + "-01";
         render();
       });
       if (btn.dataset.mo === state.calMonth) {
