@@ -255,6 +255,7 @@
     gap: 8px;
   }
   .mocheong-bar strong { color: var(--ink); font-weight: 600; }
+  .mocheong-bar span { min-width: 0; overflow-wrap: anywhere; }
 
   /* Tabs & Controls */
   .nav-tabs {
@@ -356,6 +357,7 @@
     gap: 10px;
     margin-top: 10px;
   }
+  .cards-grid > * { min-width: 0; }
   @media (min-width: 700px) {
     .cards-grid {
       grid-template-columns: repeat(2, 1fr);
@@ -363,6 +365,7 @@
   }
 
   .item-card {
+    min-width: 0;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -382,21 +385,31 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    min-width: 0;
   }
 
   .group-tag {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
     font-size: 12px;
     font-weight: 700;
     color: var(--ink-sub);
+  }
+  .tag-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .type-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--rose);
+    flex-shrink: 0;
   }
   .type-dot.personal { background: var(--sky); }
 
@@ -408,6 +421,8 @@
     border: 0;
     cursor: pointer;
     font-family: inherit;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .st-uncontacted { background: var(--bg-soft); color: var(--ink-sub); }
   .st-pending { background: var(--amber-bg); color: var(--amber-ink); }
@@ -419,6 +434,7 @@
     font-weight: 700;
     color: var(--ink);
     word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .card-meta {
@@ -437,6 +453,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
   .meta-tag.has-date {
     background: var(--sky-bg);
@@ -452,6 +471,7 @@
     padding: 7px 10px;
     border-radius: 10px;
     white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 
   /* Calendar View */
@@ -516,6 +536,7 @@
   }
 
   .cal-cell {
+    min-width: 0;
     min-height: 62px;
     border-radius: 12px;
     padding: 5px 4px;
@@ -524,6 +545,7 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
+    overflow: hidden;
     cursor: pointer;
   }
   .cal-cell.empty {
@@ -550,6 +572,7 @@
   .cal-cell.sat .cal-day-num { color: var(--sky-ink); }
 
   .cal-event-chip {
+    min-width: 0;
     font-size: 10px;
     font-weight: 600;
     padding: 2px 4px;
@@ -581,14 +604,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     padding: 4px 2px 8px;
   }
   .region-title {
+    min-width: 0;
     font-size: 15px;
     font-weight: 700;
     color: var(--ink);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   .region-count {
+    flex-shrink: 0;
     font-size: 12px;
     color: var(--ink-sub);
     background: var(--bg-soft);
@@ -681,14 +709,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-bottom: 14px;
   }
   .sheet-title {
+    min-width: 0;
     margin: 0;
     font-size: 18px;
     font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .sheet-close {
+    flex-shrink: 0;
     border: 0;
     background: var(--bg-soft);
     color: var(--ink);
@@ -1516,7 +1550,12 @@ html, body { -webkit-text-size-adjust: 100%; }
   function formatDateShort(iso) {
     const d = parseIso(iso);
     if (!d) return "";
-    return (d.getMonth() + 1) + "/" + d.getDate() + " (" + WEEKDAYS[d.getDay()] + ")";
+    const tail = " (" + WEEKDAYS[d.getDay()] + ")";
+    // 해가 다르면 연도를 같이 보여 줘야 3/11처럼 헷갈리지 않습니다
+    if (d.getFullYear() !== new Date().getFullYear()) {
+      return d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate() + tail;
+    }
+    return (d.getMonth() + 1) + "/" + d.getDate() + tail;
   }
 
   function formatDateFull(iso) {
@@ -1674,7 +1713,7 @@ html, body { -webkit-text-size-adjust: 100%; }
 
     card.innerHTML =
       '<div class="card-top">' +
-        '<span class="group-tag"><span class="type-dot' + (isPersonal ? " personal" : "") + '"></span>' + escapeHtml(label) + '</span>' +
+        '<span class="group-tag"><span class="type-dot' + (isPersonal ? " personal" : "") + '"></span><span class="tag-name">' + escapeHtml(label) + '</span></span>' +
         '<button type="button" class="status-badge ' + statusClass(item.status) + '" title="눌러서 상태 바꾸기" aria-label="상태 변경: ' + escapeHtml(item.status) + '">' + escapeHtml(item.status) + '</button>' +
       '</div>' +
       '<div class="card-names">' + escapeHtml(shortNames(item.members)) + '</div>' +
