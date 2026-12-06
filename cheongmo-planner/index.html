@@ -1646,9 +1646,13 @@ html, body { -webkit-text-size-adjust: 100%; }
     if (start < minStart) start = minStart;
     if (start > end) start = end;
 
+    // 예식일이 아주 멀면 최근 24개월을 보여줍니다
+    const maxEnd = addMonths(start, 23);
+    const rangeEnd = end > maxEnd ? maxEnd : end;
+
     const out = [];
     let curKey = start;
-    while (curKey <= end && out.length < 24) {
+    while (curKey <= rangeEnd && out.length < 24) {
       out.push(curKey);
       curKey = addMonths(curKey, 1);
     }
