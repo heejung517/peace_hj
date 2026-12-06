@@ -1351,8 +1351,14 @@ html, body { -webkit-text-size-adjust: 100%; }
   }
 
   function isValidIso(iso) {
+    if (!iso || typeof iso !== "string") return false;
+    const p = iso.split("-").map(Number);
+    if (p.length !== 3) return false;
     const d = parseIso(iso);
-    return !!d && !isNaN(d.getTime());
+    if (!d || isNaN(d.getTime())) return false;
+    if (p[0] < 1900 || p[0] > 2200) return false;
+    // 2027-02-31 같은 값을 걸러냅니다
+    return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
   }
 
   function daysUntil(iso) {
