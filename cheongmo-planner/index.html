@@ -1607,22 +1607,38 @@ html, body { -webkit-text-size-adjust: 100%; }
       .sort();
 
     const wed = isValidIso(data.weddingDate) ? monthKeyOf(data.weddingDate) : null;
-    const candidates = [wed, itemMonths[itemMonths.length - 1]].filter(Boolean).sort();
-    const end = candidates.length ? candidates[candidates.length - 1] : monthKeyOf(todayIso());
+    const cur = monthKeyOf(todayIso());
 
-    let start = addMonths(end, -5);
-    if (itemMonths.length && itemMonths[0] < start) start = itemMonths[0];
-    const minStart = addMonths(end, -11);
+    // 이번 달부터 예식일(또는 가장 늦은 약속)까지, 최대 24개월
+    const ends = [wed, itemMonths[itemMonths.length - 1], cur].filter(Boolean).sort();
+    const end = ends[ends.length - 1];
+    const starts = [cur, itemMonths[0], addMonths(end, -5)].filter(Boolean).sort();
+
+    let start = starts[0];
+    const minStart = addMonths(end, -23);
     if (start < minStart) start = minStart;
     if (start > end) start = end;
 
     const out = [];
-    let cur = start;
-    while (cur <= end && out.length < 18) {
-      out.push(cur);
-      cur = addMonths(cur, 1);
+    let curKey = start;
+    while (curKey <= end && out.length < 24) {
+      out.push(curKey);
+      curKey = addMonths(curKey, 1);
     }
     return out;
+  }
+
+  function pickInitialMonth(months) {
+    const cur = monthKeyOf(todayIso());
+    const upcoming = data.items
+      .map(function (it) { return it.date && isValidIso(it.date) ? monthKeyOf(it.date) : null; })
+      .filter(function (k) { return k && k >= cur; })
+      .sort();
+    if (upcoming.length && months.indexOf(upcoming[0]) >= 0) return upcoming[0];
+    if (months.indexOf(cur) >= 0) return cur;
+    const wed = isValidIso(data.weddingDate) ? monthKeyOf(data.weddingDate) : null;
+    if (wed && months.indexOf(wed) >= 0) return wed;
+    return months[months.length - 1];
   }
 
   function itemsByDate(items) {
@@ -1646,8 +1662,7 @@ html, body { -webkit-text-size-adjust: 100%; }
 
     const months = calendarMonths();
     if (months.indexOf(state.calMonth) < 0) {
-      const cur = monthKeyOf(todayIso());
-      state.calMonth = months.indexOf(cur) >= 0 ? cur : months[months.length - 1];
+      state.calMonth = pickInitialMonth(months);
     }
     const y = Number(state.calMonth.slice(0, 4));
     const m = Number(state.calMonth.slice(5, 7));
