@@ -165,11 +165,17 @@
 
   .dday-badge {
     flex-shrink: 0;
-    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    text-align: center;
     background: var(--rose-bg);
     border: 1px solid transparent;
     border-radius: 14px;
     padding: 8px 12px;
+    line-height: 1.35;
   }
 
   .dday-label {
@@ -944,7 +950,7 @@ html, body { -webkit-text-size-adjust: 100%; }
   min-width: 82px;
   white-space: nowrap;
 }
-.dday-label, .dday-val { display: block; white-space: nowrap; }
+.dday-label, .dday-val { display: block; white-space: nowrap; text-align: center; }
 .dday-badge:active { transform: scale(0.97); }
 .dday-val.unset {
   display: inline-block;
@@ -1081,6 +1087,12 @@ html, body { -webkit-text-size-adjust: 100%; }
 .list-count {
   margin: 6px 2px 0;
   font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.filter-hint {
+  margin: 2px 2px 0;
+  font-size: 11px;
   color: var(--ink-muted);
 }
 
@@ -1712,7 +1724,8 @@ html, body { -webkit-text-size-adjust: 100%; }
   /* ---------- 화면 상태 ---------- */
   const state = {
     tab: "calendar",
-    statusFilter: "전체",
+    statusFilters: [],
+    dateOnly: false,
     search: "",
     calMonth: null,
     selectedDate: null,
@@ -1786,7 +1799,8 @@ html, body { -webkit-text-size-adjust: 100%; }
       { key: "완료", label: "완료", val: counts["완료"] }
     ];
     row.innerHTML = chips.map(function (c) {
-      return '<div class="stat-chip' + (state.statusFilter === c.key && state.tab === "list" ? " active" : "") + '" data-filter="' + c.key + '" role="button" tabindex="0">' +
+      const on = state.statusFilters.indexOf(c.key) >= 0 && state.tab === "list";
+      return '<div class="stat-chip' + (on ? " active" : "") + '" data-filter="' + c.key + '" role="button" tabindex="0" aria-pressed="' + (on ? "true" : "false") + '">' +
         '<span class="stat-num">' + c.val + '</span>' +
         '<span class="stat-lbl">' + c.label + '</span>' +
         '</div>';
@@ -1794,9 +1808,9 @@ html, body { -webkit-text-size-adjust: 100%; }
 
     Array.prototype.forEach.call(row.querySelectorAll(".stat-chip"), function (el) {
       el.addEventListener("click", function () {
-        const f = el.dataset.filter;
-        state.statusFilter = state.statusFilter === f && state.tab === "list" ? "전체" : f;
-        switchTab("list");
+        toggleStatusFilter(el.dataset.filter);
+        if (state.tab !== "list") switchTab("list");
+        else render();
       });
     });
 
@@ -2077,14 +2091,29 @@ html, body { -webkit-text-size-adjust: 100%; }
   }
 
   /* ---------- 목록 ---------- */
+  function toggleStatusFilter(st) {
+    const i = state.statusFilters.indexOf(st);
+    if (i >= 0) state.statusFilters.splice(i, 1);
+    else state.statusFilters.push(st);
+  }
+
+  function clearFilters() {
+    state.statusFilters = [];
+    state.dateOnly = false;
+  }
+
+  function activeFilterLabel() {
+    const parts = [];
+    if (state.statusFilters.length) parts.push(state.statusFilters.join(" + "));
+    if (state.dateOnly) parts.push("날짜 확정");
+    return parts.join(" · ");
+  }
+
   function filterForList(items) {
     const q = state.search.trim().toLowerCase();
     return items.filter(function (it) {
-      if (state.statusFilter === "날짜확정만") {
-        if (!it.date) return false;
-      } else if (state.statusFilter !== "전체") {
-        if (it.status !== state.statusFilter) return false;
-      }
+      if (state.dateOnly && !it.date) return false;
+      if (state.statusFilters.length && state.statusFilters.indexOf(it.status) < 0) return false;
       if (!q) return true;
       return [it.label, it.members, it.place, it.memo, it.meal].some(function (v) {
         return String(v || "").toLowerCase().indexOf(q) >= 0;
@@ -2111,7 +2140,8 @@ html, body { -webkit-text-size-adjust: 100%; }
 
     const count = container.querySelector("#listCount");
     if (count) {
-      count.textContent = "전체 " + items.length + "팀 · 지금 " + filtered.length + "팀 보기";
+      const label = activeFilterLabel();
+      count.textContent = "전체 " + items.length + "팀 · " + (label ? label + " " : "") + filtered.length + "팀 보기";
     }
   }
 
@@ -2128,15 +2158,33 @@ html, body { -webkit-text-size-adjust: 100%; }
     const pills = document.createElement("div");
     pills.className = "pill-scroll";
     ["전체", "미연락", "조율중", "확정", "완료", "날짜확정만"].forEach(function (f) {
+      const isAll = f === "전체";
+      const isDate = f === "날짜확정만";
+      const on = isAll
+        ? state.statusFilters.length === 0 && !state.dateOnly
+        : isDate
+          ? state.dateOnly
+          : state.statusFilters.indexOf(f) >= 0;
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "filter-pill" + (state.statusFilter === f ? " active" : "");
+      b.className = "filter-pill" + (on ? " active" : "");
       b.textContent = f;
       b.dataset.filter = f;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
       b.addEventListener("click", function () {
-        state.statusFilter = f;
+        if (isAll) clearFilters();
+        else if (isDate) state.dateOnly = !state.dateOnly;
+        else toggleStatusFilter(f);
+
         Array.prototype.forEach.call(pills.querySelectorAll(".filter-pill"), function (p) {
-          p.classList.toggle("active", p.dataset.filter === f);
+          const key = p.dataset.filter;
+          const active = key === "전체"
+            ? state.statusFilters.length === 0 && !state.dateOnly
+            : key === "날짜확정만"
+              ? state.dateOnly
+              : state.statusFilters.indexOf(key) >= 0;
+          p.classList.toggle("active", active);
+          p.setAttribute("aria-pressed", active ? "true" : "false");
         });
         fillListResults(items, container);
         renderHero();
@@ -2144,6 +2192,11 @@ html, body { -webkit-text-size-adjust: 100%; }
       pills.appendChild(b);
     });
     container.appendChild(pills);
+
+    const hint = document.createElement("p");
+    hint.className = "filter-hint";
+    hint.textContent = "여러 개 함께 고를 수 있어요";
+    container.appendChild(hint);
 
     const count = document.createElement("p");
     count.className = "list-count";
@@ -2305,7 +2358,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     data = sampleData();
     saveData();
     resetCalendarPosition();
-    state.statusFilter = "전체";
+    clearFilters();
     state.search = "";
     closeSettings();
     render();
@@ -2423,7 +2476,7 @@ html, body { -webkit-text-size-adjust: 100%; }
       data = emptyData("");
       saveData();
       resetCalendarPosition();
-      state.statusFilter = "전체";
+      clearFilters();
       state.search = "";
       closeSettings();
       render();
