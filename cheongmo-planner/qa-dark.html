@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA · 청모 플래너 다크 모드 확인</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #2B2B2B; }
+  .phone {
+    position: absolute; left: 0; top: 0;
+    width: 390px; height: 844px; overflow: hidden;
+    background: #0E1014;
+  }
+  .phone iframe { width: 390px; height: 844px; border: 0; display: block; }
+</style>
+</head>
+<body>
+<div class="phone"><iframe id="f" src="./index.html?qa=1"></iframe></div>
+<script>
+  // 배포 Chrome이 라이트 모드라 OS 설정을 흉내 낼 수 없어,
+  // 대상 페이지의 다크 모드 선언을 그대로(미디어 조건만 풀어서) 적용해 캡처한다.
+  var dark = location.search.indexOf('light') === -1;
+  var f = document.getElementById('f');
+  f.addEventListener('load', function () {
+    if (!dark) return;
+    var doc = f.contentDocument;
+    var css = doc.querySelector('style').textContent;
+    var marker = '@media (prefers-color-scheme: dark)';
+    var out = '', pos = 0;
+    while (true) {
+      var k = css.indexOf(marker, pos);
+      if (k < 0) { out += css.slice(pos); break; }
+      out += css.slice(pos, k);
+      var b = css.indexOf('{', k), depth = 0, e = b;
+      for (; e < css.length; e++) {
+        if (css[e] === '{') depth++;
+        else if (css[e] === '}') { depth--; if (depth === 0) break; }
+      }
+      out += css.slice(b + 1, e);
+      pos = e + 1;
+    }
+    doc.documentElement.style.colorScheme = 'dark';
+    var s = doc.createElement('style');
+    s.textContent = out;
+    doc.head.appendChild(s);
+  });
+</script>
+</body>
+</html>
