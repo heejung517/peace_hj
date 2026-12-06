@@ -725,6 +725,45 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    align-items: start;
+  }
+  .form-row > .form-group {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* 한 줄 입력·선택 칸: 폭·높이를 똑같이 맞춰 날짜/식사가 겹치지 않게 */
+  .form-input, .form-select {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 46px;
+    line-height: 1.3;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  input[type="date"].form-input {
+    display: block;
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
+    padding-left: 12px;
+  }
+  input[type="date"].form-input::-webkit-date-and-time-value {
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    line-height: 1.3;
+  }
+  input[type="date"].form-input::-webkit-datetime-edit {
+    margin: 0;
+    padding: 0;
+    line-height: 1.3;
+  }
+  input[type="date"].form-input::-webkit-calendar-picker-indicator {
+    margin: 0;
+    padding: 0;
   }
 
   .seg-group {
@@ -1025,6 +1064,16 @@ html, body { -webkit-text-size-adjust: 100%; }
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
+}
+
+@media (max-width: 520px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .form-row > .form-group {
+    margin-bottom: 12px;
+  }
 }
 
 @media (max-width: 480px) {
