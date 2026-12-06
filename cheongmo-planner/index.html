@@ -1636,17 +1636,15 @@ html, body { -webkit-text-size-adjust: 100%; }
     const wed = isValidIso(data.weddingDate) ? monthKeyOf(data.weddingDate) : null;
     const cur = monthKeyOf(todayIso());
 
-    // 이번 달부터 예식일(또는 가장 늦은 약속)까지, 최대 24개월
+    // 이번 달(또는 가장 이른 약속)부터 예식일까지, 최대 24개월
     const ends = [wed, itemMonths[itemMonths.length - 1], cur].filter(Boolean).sort();
     const end = ends[ends.length - 1];
-    const starts = [cur, itemMonths[0], addMonths(end, -5)].filter(Boolean).sort();
+    const starts = [cur, itemMonths[0]].filter(Boolean).sort();
 
-    let start = starts[0];
-    const minStart = addMonths(end, -23);
-    if (start < minStart) start = minStart;
+    let start = starts.length ? starts[0] : addMonths(end, -5);
+    if (start > addMonths(end, -5)) start = addMonths(end, -5); // 최소 6개월 폭
     if (start > end) start = end;
 
-    // 예식일이 아주 멀면 최근 24개월을 보여줍니다
     const maxEnd = addMonths(start, 23);
     const rangeEnd = end > maxEnd ? maxEnd : end;
 
