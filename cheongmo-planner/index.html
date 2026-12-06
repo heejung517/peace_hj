@@ -1026,6 +1026,18 @@ html, body { -webkit-text-size-adjust: 100%; }
   appearance: none;
 }
 
+@media (max-width: 480px) {
+  .cal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cal-nav {
+    max-width: 100%;
+    width: 100%;
+  }
+  .cal-month-title { font-size: 17px; }
+}
+
 @media (max-width: 380px) {
   .hero-title { font-size: 20px; }
   .stat-chip { padding: 7px 4px; }
