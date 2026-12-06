@@ -1206,23 +1206,22 @@ html, body { -webkit-text-size-adjust: 100%; }
 
   /* ---------- 상수 ---------- */
   const STORE_KEY = "cheongmo_planner_v1";
-  const SAMPLE_WEDDING = "2028-05-20";
-  const SAMPLE_MOCHEONG = "이모, 삼촌, 직장 동기 2명";
-
-  const SAMPLE_ITEMS = [
-    { uid: "s1", label: "그룹1", members: "김하늘, 이서윤, 박도연", status: "완료", date: "2028-01-09", meal: "점심", place: "강남", memo: "주말 점심" },
-    { uid: "s2", label: "그룹2", members: "최민서, 정우진, 한지호, 오세림", status: "확정", date: "2028-01-16", meal: "저녁", place: "양재", memo: "평일 저녁" },
-    { uid: "s3", label: "그룹3", members: "서지안, 유하람, 남기태", status: "조율중", date: "", meal: "점심", place: "판교", memo: "주말, 2월 중으로" },
-    { uid: "s4", label: "그룹4", members: "강예린, 문태호, 배수민, 임하준", status: "미연락", date: "", meal: "저녁", place: "수원", memo: "평일" },
-    { uid: "s5", label: "그룹5", members: "윤소라, 장민규", status: "확정", date: "2028-02-06", meal: "점심", place: "사당", memo: "주말" },
-    { uid: "s6", label: "그룹6", members: "김재훈, 이도현, 박세영, 조은결, 권나영", status: "조율중", date: "2028-02-20", meal: "저녁", place: "강남", memo: "주말 저녁" },
-    { uid: "s7", label: "그룹7", members: "홍지수, 신유찬", status: "확정", date: "2028-02-27", meal: "점심", place: "대전", memo: "주말, KTX" },
-    { uid: "s8", label: "그룹8", members: "변하늘", status: "미연락", date: "", meal: "미정", place: "부산", memo: "주말, 날짜 조율 필요" },
-    { uid: "s9", label: "개인1", members: "양세빈", status: "완료", date: "2028-01-22", meal: "점심", place: "여의도", memo: "평일 점심" },
-    { uid: "s10", label: "개인2", members: "신도경", status: "조율중", date: "", meal: "저녁", place: "강남", memo: "평일" },
-    { uid: "s11", label: "개인3", members: "임세아", status: "미연락", date: "", meal: "점심", place: "판교", memo: "주말" },
-    { uid: "s12", label: "개인4", members: "최유진", status: "확정", date: "2028-03-05", meal: "저녁", place: "대전", memo: "주말" }
+  /* 샘플은 오늘을 기준으로 만들어 늘 '요즘'처럼 보이게 합니다 (실제 인물·실제 예식일과 무관) */
+  const SAMPLE_SPEC = [
+    { label: "그룹1", members: "김하늘, 이서윤, 박도연", status: "완료", offset: -21, meal: "점심", place: "강남", memo: "주말 점심" },
+    { label: "그룹2", members: "최민서, 정우진, 한지호, 오세림", status: "완료", offset: -7, meal: "저녁", place: "양재", memo: "평일 저녁" },
+    { label: "개인1", members: "양세빈", status: "확정", offset: 3, meal: "점심", place: "여의도", memo: "평일 점심" },
+    { label: "그룹3", members: "서지안, 유하람, 남기태", status: "확정", offset: 10, meal: "저녁", place: "판교", memo: "주말 저녁" },
+    { label: "그룹4", members: "강예린, 문태호, 배수민, 임하준", status: "조율중", offset: 17, meal: "점심", place: "수원", memo: "평일, 2주 중으로" },
+    { label: "그룹5", members: "윤소라, 장민규", status: "조율중", offset: 24, meal: "점심", place: "사당", memo: "주말" },
+    { label: "그룹6", members: "김재훈, 이도현, 박세영, 조은결, 권나영", status: "확정", offset: 31, meal: "저녁", place: "강남", memo: "주말 저녁" },
+    { label: "개인2", members: "신도경", status: "미연락", offset: 38, meal: "저녁", place: "강남", memo: "평일 저녁" },
+    { label: "그룹7", members: "홍지수, 신유찬", status: "미연락", offset: null, meal: "점심", place: "대전", memo: "주말, KTX" },
+    { label: "그룹8", members: "변하늘", status: "미연락", offset: null, meal: "미정", place: "부산", memo: "주말, 날짜 조율 필요" },
+    { label: "개인3", members: "임세아", status: "조율중", offset: null, meal: "점심", place: "판교", memo: "주말" },
+    { label: "개인4", members: "최유진", status: "확정", offset: null, meal: "저녁", place: "대전", memo: "주말" }
   ];
+  const SAMPLE_WEDDING_OFFSET = 168; // 오늘로부터 24주 뒤
 
   const STATUS_ORDER = ["미연락", "조율중", "확정", "완료"];
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -1283,14 +1282,33 @@ html, body { -webkit-text-size-adjust: 100%; }
     };
   }
 
+  function isoFromToday(offset) {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + offset);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
   function sampleData() {
+    const items = SAMPLE_SPEC.map(function (s, i) {
+      return {
+        uid: "sample-" + (i + 1),
+        label: s.label,
+        members: s.members,
+        status: s.status,
+        date: s.offset === null ? "" : isoFromToday(s.offset),
+        meal: s.meal,
+        place: s.place,
+        memo: s.memo
+      };
+    });
     return {
       version: 1,
-      weddingDate: SAMPLE_WEDDING,
-      mocheong: SAMPLE_MOCHEONG,
+      weddingDate: isoFromToday(SAMPLE_WEDDING_OFFSET),
+      mocheong: "이모, 삼촌, 직장 동기 2명",
       isSample: true,
       hintDismissed: false,
-      items: cloneItems(SAMPLE_ITEMS)
+      items: items
     };
   }
 
