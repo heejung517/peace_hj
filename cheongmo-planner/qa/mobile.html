@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mobile qa</title>
+<style>
+  body { margin: 0; background: #ddd; font-family: -apple-system, sans-serif; }
+  .row { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+  .col { background: #fff; box-shadow: 0 0 0 1px #999; }
+  .cap { font: 12px/1.6 monospace; padding: 4px 6px; background: #333; color: #fff; }
+  iframe { display: block; border: 0; }
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script>
+(function () {
+  const sizes = [[390, 844], [375, 812], [320, 700]];
+  const row = document.getElementById("row");
+  sizes.forEach(function (s) {
+    const col = document.createElement("div");
+    col.className = "col";
+    const cap = document.createElement("div");
+    cap.className = "cap";
+    cap.textContent = s[0] + " x " + s[1];
+    const fr = document.createElement("iframe");
+    fr.width = s[0];
+    fr.height = s[1];
+    fr.src = "../index.html?qa=w" + s[0];
+    col.appendChild(cap);
+    col.appendChild(fr);
+    row.appendChild(col);
+  });
+})();
+</script>
+</body>
+</html>

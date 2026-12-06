@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>seed</title>
+<style>body{font-family:sans-serif;padding:16px;line-height:1.6}a{display:block;margin:6px 0}</style>
+</head>
+<body>
+<h1>QA seed</h1>
+<p id="msg">set: (none)</p>
+<div id="links"></div>
+<script>
+(function () {
+  const KEY = "cheongmo_planner_v1";
+  const p = new URLSearchParams(location.search);
+  const set = p.get("set") || "";
+
+  function d(offset) {
+    const x = new Date();
+    x.setHours(12, 0, 0, 0);
+    x.setDate(x.getDate() + offset);
+    return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  }
+
+  function item(i, o) {
+    return Object.assign({ uid: "qa-" + i, label: "그룹" + i, members: "김사람, 이사람", status: "미연락", date: "", meal: "미정", place: "강남", memo: "" }, o);
+  }
+
+  function stress() {
+    const items = [];
+    let n = 0;
+    // 같은 날 4건 (달력 칸 겹침)
+    ["그룹1", "그룹2", "개인1", "개인2"].forEach(function (lb, k) {
+      items.push(item(++n, { label: lb, members: k % 2 ? "박서준" : "김하늘, 이서윤, 박도연", date: "2026-12-12", place: k < 2 ? "강남" : "양재", meal: k < 2 ? "점심" : "저녁", status: ["확정", "조율중", "미연락", "완료"][k], memo: "같은 날 " + (k + 1) + "번째 약속" }));
+    });
+    // 같은 날 3건
+    ["그룹3", "그룹4", "개인3"].forEach(function (lb, k) {
+      items.push(item(++n, { label: lb, members: "최민서, 정우진", date: "2027-01-09", place: "수원", meal: "저녁", status: ["미연락", "조율중", "확정"][k] }));
+    });
+    // 예식일 당일 · 예식일 이후 · 아주 먼 미래
+    items.push(item(++n, { label: "예식일약속", members: "가족", date: "2027-04-24", place: "서울", status: "확정" }));
+    items.push(item(++n, { label: "예식후약속", members: "직장동기", date: "2027-05-30", place: "판교", status: "미연락" }));
+    items.push(item(++n, { label: "먼미래", members: "대학친구", date: "2028-03-11", place: "부산", status: "조율중" }));
+    // 과거 날짜
+    items.push(item(++n, { label: "지난약속", members: "김하늘", date: "2026-10-03", place: "강남", status: "완료", memo: "이미 지난 자리" }));
+    // 특수문자 / XSS
+    items.push(item(++n, { label: "<script>alert('xss-label')</script>", members: "홍길동, <img src=x onerror=alert('xss-member')>, \"따옴표\" & 앰퍼샌드", date: "2026-12-19", place: "<b>강남</b> & \"역삼\"", status: "미연락", memo: "1줄 <script>alert('xss-memo')</script>\n2줄 & < > \" ' \n3줄 😀🎉" }));
+    // 아주 긴 단어(공백 없음) / 긴 이름
+    items.push(item(++n, { label: "아주아주아주아주아주아주아주아주아주아주아주아주아주아주아주아주아주아주아주아주긴그룹이름테스트", members: "김하늘외많은사람들김하늘외많은사람들김하늘외많은사람들", date: "2026-12-20", place: "아주아주아주아주아주아주아주아주아주아주아주아주아주아주긴지역이름", memo: "https://example.com/very/long/path/without/any/spaces/that/should/not/break/the/card/layout/at/all" }));
+    // 이모지 장소 / 이름 없음 / 참석자 없음 / 메모만
+    items.push(item(++n, { label: "", members: "", date: "2027-02-14", place: "🏝️", meal: "카페", status: "미연락", memo: "이름도 참석자도 없는 약속" }));
+    // 날짜 미정 6건
+    for (let k = 0; k < 6; k++) {
+      items.push(item(++n, { label: k === 0 ? "" : "개인" + (k + 4), members: k === 1 ? "" : "날짜미정" + (k + 1) + "손님", date: "", place: ["대전", "부산", "", "미정", "제주", "강릉"][k], meal: ["점심", "저녁", "미정", "카페", "점심", "저녁"][k], status: ["미연락", "조율중", "확정", "완료", "미연락", "조율중"][k], memo: k === 2 ? "아직 날짜 조율 중" : "" }));
+    }
+    // 30개 채우기
+    const places = ["강남", "양재", "여의도", "수원", "판교", "사당", "대전", "부산", "제주", "미정"];
+    const stat = ["미연락", "조율중", "확정", "완료"];
+    while (items.length < 30) {
+      const k = items.length;
+      items.push(item(++n, { label: "채움" + k, members: "채움손님" + k, date: d(20 + k * 3), place: places[k % places.length], meal: ["점심", "저녁", "카페"][k % 3], status: stat[k % 4], memo: k % 5 === 0 ? "메모 " + k : "" }));
+    }
+    return {
+      version: 1, weddingDate: "2027-04-24",
+      mocheong: "이모, 삼촌, 직장 동기 2명, 그리고 조금 긴 안내 문장 <script>alert('xss-mocheong')</script> & \"따옴표\" 😀",
+      isSample: false, hintDismissed: true, items: items
+    };
+  }
+
+  function pastWed() {
+    const base = stress();
+    base.weddingDate = "2025-03-01";
+    return base;
+  }
+  function noWed() {
+    const base = stress();
+    base.weddingDate = "";
+    return base;
+  }
+  function empty() {
+    return { version: 1, weddingDate: "", mocheong: "", isSample: false, hintDismissed: true, items: [] };
+  }
+  function one() {
+    return { version: 1, weddingDate: "2027-04-24", mocheong: "이모", isSample: false, hintDismissed: true, items: [item(1, { label: "개인1", members: "김하늘", date: "2026-12-12", place: "강남", status: "확정", memo: "하나뿐" })] };
+  }
+
+  const sets = { stress: stress, pastwed: pastWed, nowed: noWed, empty: empty, one: one };
+
+  let data = null;
+  if (set && sets[set]) data = sets[set]();
+  if (data) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      document.getElementById("msg").textContent = "seeded: " + set + " · items " + data.items.length + " · wedding " + (data.weddingDate || "(empty)");
+    } catch (e) {
+      document.getElementById("msg").textContent = "localStorage 실패: " + e;
+    }
+  } else {
+    document.getElementById("msg").textContent = "set 파라미터 없음/알 수 없음: " + set;
+  }
+
+  const box = document.getElementById("links");
+  Object.keys(sets).forEach(function (k) {
+    const a = document.createElement("a");
+    a.href = "?set=" + k;
+    a.textContent = "seed " + k;
+    box.appendChild(a);
+  });
+  const go = document.createElement("a");
+  go.href = "../index.html?qa=1";
+  go.textContent = "→ 플래너 열기";
+  box.appendChild(go);
+})();
+</script>
+</body>
+</html>
