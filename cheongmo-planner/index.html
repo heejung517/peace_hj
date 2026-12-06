@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
 <meta name="description" content="결혼 전 청모(청첩모임) 약속을 달력·목록·지역별로 정리하는 웹 플래너. 설치 없이 브라우저에서 바로 쓰고, 일정은 내 폰에만 저장돼요.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="청모 플래너 · 청첩모임 일정 관리">
@@ -16,6 +18,8 @@
 <title>청모 플래너 · 청첩모임 일정 관리</title>
 <style>
   :root {
+    color-scheme: light dark;
+
     --bg: #F8F9FA;
     --bg-soft: #F2F4F7;
     --surface: #FFFFFF;
@@ -53,38 +57,40 @@
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #16181C;
-      --bg-soft: #1E2126;
-      --surface: #1C1F24;
-      --surface-2: #212429;
-      --ink: #ECEEF1;
-      --ink-sub: #A3AAB6;
-      --ink-muted: #6F7683;
-      --line: #2C3037;
-      --line-soft: #24282E;
+      /* 바탕 → 카드 → 서브 박스 순으로 한 단계씩 밝아지게 (영역이 검정으로 뭉개지지 않게) */
+      --bg: #0E1014;
+      --surface: #1A1D24;
+      --bg-soft: #242933;
+      --surface-2: #242933;
+
+      --ink: #EDEFF3;
+      --ink-sub: #A7AEBB;
+      --ink-muted: #7C8492;
+      --line: #323846;
+      --line-soft: #2A2F3B;
 
       --rose: #D79AA0;
-      --rose-bg: rgba(215, 154, 160, 0.14);
-      --rose-ink: #EFC0C4;
+      --rose-bg: rgba(215, 154, 160, 0.18);
+      --rose-ink: #F2C6CA;
 
       --sage: #8CBCA4;
-      --sage-bg: rgba(140, 188, 164, 0.14);
-      --sage-ink: #BCDCC9;
+      --sage-bg: rgba(140, 188, 164, 0.18);
+      --sage-ink: #C3E0CF;
 
       --sky: #9BB4D4;
-      --sky-bg: rgba(155, 180, 212, 0.14);
-      --sky-ink: #C4D6EA;
+      --sky-bg: rgba(155, 180, 212, 0.18);
+      --sky-ink: #CBDCEF;
 
       --amber: #DCBB95;
-      --amber-bg: rgba(220, 187, 149, 0.14);
-      --amber-ink: #EBD3B4;
+      --amber-bg: rgba(220, 187, 149, 0.18);
+      --amber-ink: #F0DCBF;
 
       --lav: #B0AAD2;
-      --lav-bg: rgba(176, 170, 210, 0.14);
-      --lav-ink: #D2CCE9;
+      --lav-bg: rgba(176, 170, 210, 0.18);
+      --lav-ink: #DAD5F2;
 
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.5);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
   }
 
@@ -1164,6 +1170,60 @@ html, body { -webkit-text-size-adjust: 100%; }
   .stat-chip { padding: 7px 4px; }
   .stat-lbl { font-size: 10.5px; }
 }
+/* ===== 다크 모드: 영역 경계 보강 ===== */
+@media (prefers-color-scheme: dark) {
+  .stat-chip {
+    border-color: var(--line-soft);
+  }
+  .stat-chip.active {
+    border-color: var(--rose);
+  }
+  .hero-kicker {
+    border: 1px solid var(--line-soft);
+  }
+  .nav-tabs {
+    border-color: var(--line);
+  }
+  .nav-tab.active {
+    background: #333947;
+    color: #F4F6F9;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .cal-cell {
+    border-color: var(--line-soft);
+  }
+  .cal-cell.empty {
+    border-color: transparent;
+  }
+  .cal-cell.selected,
+  .cal-cell.wedding-day {
+    border-color: var(--rose);
+  }
+  .dday-badge {
+    border-color: rgba(215, 154, 160, 0.45);
+  }
+  .mocheong-bar {
+    border: 1px solid var(--line-soft);
+  }
+  .progress-bar {
+    box-shadow: inset 0 0 0 1px var(--line-soft);
+  }
+  .card-memo {
+    border: 1px solid var(--line-soft);
+  }
+  .meta-tag {
+    border-color: var(--line);
+  }
+  .empty-cta {
+    border-color: var(--line);
+  }
+  .sheet {
+    border: 1px solid var(--line);
+  }
+  .modal-backdrop {
+    background: rgba(4, 6, 10, 0.62);
+  }
+}
 </style>
 </head>
 <body>
@@ -1918,7 +1978,7 @@ html, body { -webkit-text-size-adjust: 100%; }
 
       let html = '<span class="cal-day-num">' + d + "</span>";
       if (weddingIso && iso === weddingIso) {
-        html += '<span class="cal-event-chip wed-day" style="background:var(--rose-ink);color:#fff;">💍 <span class="chip-txt">예식일</span></span>';
+        html += '<span class="cal-event-chip wed-day" style="background:var(--rose-ink);color:var(--surface);">💍 <span class="chip-txt">예식일</span></span>';
       }
       const dayItems = byDate[iso] || [];
       dayItems.slice(0, 2).forEach(function (it) {
