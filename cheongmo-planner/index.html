@@ -245,18 +245,40 @@
 
   .mocheong-bar {
     margin-top: 12px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     background: var(--bg-soft);
     border-radius: 12px;
     font-size: 12.5px;
     color: var(--ink-sub);
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .mocheong-bar strong { color: var(--ink); font-weight: 600; }
+  .mocheong-top {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    min-width: 0;
   }
-  .mocheong-bar strong { color: var(--ink); font-weight: 600; }
-  .mocheong-bar span { min-width: 0; overflow-wrap: anywhere; }
+  .mocheong-head { min-width: 0; }
+  /* 실제 이름이 들어가는 영역: 막대 안에서 한 칸으로 구분 */
+  .mocheong-names {
+    display: block;
+    min-width: 0;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-align: left;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* 막대를 누르면 설정에서 모청 전달 명단을 바로 고칠 수 있음 */
   .mocheong-bar {
     width: 100%;
@@ -961,8 +983,17 @@ html, body { -webkit-text-size-adjust: 100%; }
   color: var(--ink-sub);
 }
 
-.mocheong-bar { display: flex; }
+.mocheong-bar { display: flex; flex-direction: column; align-items: stretch; }
 .mocheong-bar span { min-width: 0; }
+.mocheong-head,
+.mocheong-top { min-width: 0; }
+.mocheong-edit { flex-shrink: 0; }
+.mocheong-names {
+  display: block;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
 
 .sample-banner {
   margin-top: 12px;
@@ -1286,8 +1317,11 @@ html, body { -webkit-text-size-adjust: 100%; }
     </div>
 
     <button type="button" class="mocheong-bar" id="mocheongBar" aria-haspopup="dialog">
-      <span>📮 <strong>모청 전달</strong> · <span id="mocheongText"></span></span>
-      <span class="mocheong-edit" aria-hidden="true">✎ 수정</span>
+      <span class="mocheong-top">
+        <span class="mocheong-head">📮 <strong>모청 전달</strong></span>
+        <span class="mocheong-edit" aria-hidden="true">✎ 수정</span>
+      </span>
+      <span class="mocheong-names" id="mocheongText"></span>
     </button>
 
     <div class="sample-banner" id="sampleBanner" hidden>
@@ -1725,7 +1759,6 @@ html, body { -webkit-text-size-adjust: 100%; }
   const state = {
     tab: "calendar",
     statusFilters: [],
-    dateOnly: false,
     search: "",
     calMonth: null,
     selectedDate: null,
@@ -2099,20 +2132,17 @@ html, body { -webkit-text-size-adjust: 100%; }
 
   function clearFilters() {
     state.statusFilters = [];
-    state.dateOnly = false;
   }
 
   function activeFilterLabel() {
     const parts = [];
     if (state.statusFilters.length) parts.push(state.statusFilters.join(" + "));
-    if (state.dateOnly) parts.push("날짜 확정");
     return parts.join(" · ");
   }
 
   function filterForList(items) {
     const q = state.search.trim().toLowerCase();
     return items.filter(function (it) {
-      if (state.dateOnly && !it.date) return false;
       if (state.statusFilters.length && state.statusFilters.indexOf(it.status) < 0) return false;
       if (!q) return true;
       return [it.label, it.members, it.place, it.memo, it.meal].some(function (v) {
@@ -2145,48 +2175,35 @@ html, body { -webkit-text-size-adjust: 100%; }
     }
   }
 
-  function renderList(items, container) {
-    const toolbar = document.createElement("div");
-    toolbar.className = "toolbar";
-    toolbar.innerHTML =
-      '<div class="search-box">' +
-        '<span class="search-icon">🔍</span>' +
-        '<input type="search" id="searchInput" placeholder="이름, 장소, 그룹 검색" value="' + escapeHtml(state.search) + '">' +
-      '</div>';
-    container.appendChild(toolbar);
+  /* 목록·지역 두 탭이 같이 쓰는 상태 필터 (여러 개 선택) */
+  function isFilterOn(key) {
+    if (key === "전체") return state.statusFilters.length === 0;
+    return state.statusFilters.indexOf(key) >= 0;
+  }
 
+  function applyFilterToggle(key) {
+    if (key === "전체") clearFilters();
+    else toggleStatusFilter(key);
+  }
+
+  function buildFilterPills(items, container, refresh) {
     const pills = document.createElement("div");
     pills.className = "pill-scroll";
-    ["전체", "미연락", "조율중", "확정", "완료", "날짜확정만"].forEach(function (f) {
-      const isAll = f === "전체";
-      const isDate = f === "날짜확정만";
-      const on = isAll
-        ? state.statusFilters.length === 0 && !state.dateOnly
-        : isDate
-          ? state.dateOnly
-          : state.statusFilters.indexOf(f) >= 0;
+    ["전체", "미연락", "조율중", "확정", "완료"].forEach(function (f) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "filter-pill" + (on ? " active" : "");
+      b.className = "filter-pill" + (isFilterOn(f) ? " active" : "");
       b.textContent = f;
       b.dataset.filter = f;
-      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-pressed", isFilterOn(f) ? "true" : "false");
       b.addEventListener("click", function () {
-        if (isAll) clearFilters();
-        else if (isDate) state.dateOnly = !state.dateOnly;
-        else toggleStatusFilter(f);
-
+        applyFilterToggle(f);
         Array.prototype.forEach.call(pills.querySelectorAll(".filter-pill"), function (p) {
-          const key = p.dataset.filter;
-          const active = key === "전체"
-            ? state.statusFilters.length === 0 && !state.dateOnly
-            : key === "날짜확정만"
-              ? state.dateOnly
-              : state.statusFilters.indexOf(key) >= 0;
-          p.classList.toggle("active", active);
-          p.setAttribute("aria-pressed", active ? "true" : "false");
+          const on = isFilterOn(p.dataset.filter);
+          p.classList.toggle("active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
         });
-        fillListResults(items, container);
+        refresh();
         renderHero();
       });
       pills.appendChild(b);
@@ -2197,6 +2214,21 @@ html, body { -webkit-text-size-adjust: 100%; }
     hint.className = "filter-hint";
     hint.textContent = "여러 개 함께 고를 수 있어요";
     container.appendChild(hint);
+  }
+
+  function renderList(items, container) {
+    const toolbar = document.createElement("div");
+    toolbar.className = "toolbar";
+    toolbar.innerHTML =
+      '<div class="search-box">' +
+        '<span class="search-icon">🔍</span>' +
+        '<input type="search" id="searchInput" placeholder="이름, 장소, 그룹 검색" value="' + escapeHtml(state.search) + '">' +
+      '</div>';
+    container.appendChild(toolbar);
+
+    buildFilterPills(items, container, function () {
+      fillListResults(items, container);
+    });
 
     const count = document.createElement("p");
     count.className = "list-count";
@@ -2226,8 +2258,48 @@ html, body { -webkit-text-size-adjust: 100%; }
       return;
     }
 
+    const count = document.createElement("p");
+    count.className = "list-count";
+    count.id = "regionCount";
+    const body = document.createElement("div");
+    body.id = "regionBody";
+
+    buildFilterPills(items, container, function () {
+      fillRegion(items, body, count);
+    });
+
+    container.appendChild(count);
+    container.appendChild(body);
+
+    fillRegion(items, body, count);
+  }
+
+  function filterForRegion(items) {
+    return items.filter(function (it) {
+      if (state.statusFilters.length && state.statusFilters.indexOf(it.status) < 0) return false;
+      return true;
+    });
+  }
+
+  function fillRegion(items, target, countEl) {
+    target.innerHTML = "";
+    const filtered = filterForRegion(items);
+
+    if (countEl) {
+      const label = activeFilterLabel();
+      countEl.textContent = "전체 " + items.length + "팀 · " + (label ? label + " " : "") + filtered.length + "팀 보기";
+    }
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "조건에 맞는 약속이 없어요.";
+      target.appendChild(empty);
+      return;
+    }
+
     const groups = new Map();
-    items.forEach(function (it) {
+    filtered.forEach(function (it) {
       const p = (it.place || "").trim() || "미정";
       if (!groups.has(p)) groups.set(p, []);
       groups.get(p).push(it);
@@ -2253,7 +2325,7 @@ html, body { -webkit-text-size-adjust: 100%; }
       grid.className = "cards-grid";
       list.forEach(function (it) { grid.appendChild(createCard(it)); });
       sec.appendChild(grid);
-      container.appendChild(sec);
+      target.appendChild(sec);
     });
   }
 
