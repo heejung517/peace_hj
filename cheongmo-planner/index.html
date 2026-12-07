@@ -913,6 +913,10 @@
     color: var(--surface);
     border-color: var(--ink);
   }
+  .seg-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
 
   .sheet-actions {
     display: flex;
@@ -1368,12 +1372,16 @@ html, body { -webkit-text-size-adjust: 100%; }
 
     <div class="form-group">
       <label class="form-label" for="fLabel">구분 이름</label>
+      <div class="seg-group" id="fKindGroup" style="margin-bottom: 8px;">
+        <button type="button" class="seg-btn active" data-kind="그룹">그룹</button>
+        <button type="button" class="seg-btn" data-kind="개인">개인</button>
+      </div>
       <input class="form-input" id="fLabel" placeholder="예: 그룹1 또는 개인1">
     </div>
 
     <div class="form-group">
       <label class="form-label" for="fMembers">참석자</label>
-      <input class="form-input" id="fMembers" placeholder="이름을 쉼표로 구분해 입력">
+      <textarea class="form-textarea" id="fMembers" rows="2" placeholder="이름을 쉼표로 구분해 입력" style="line-height:1.5;min-height:60px;max-height:180px;"></textarea>
     </div>
 
     <div class="form-group">
@@ -1631,6 +1639,54 @@ html, body { -webkit-text-size-adjust: 100%; }
     writeStore(JSON.stringify(data));
   }
 
+  /* ---------- 그룹·개인 번호 자동 매기기·정리 ---------- */
+  function kindOfLabel(label) {
+    return /^개인/.test(String(label || "").trim()) ? "개인" : "그룹";
+  }
+
+  function numberedRe(prefix) {
+    return prefix === "개인" ? /^개인(\d+)$/ : /^그룹(\d+)$/;
+  }
+
+  /* 그룹/개인 버튼을 누를 때 넣을 다음 번호 (이미 쓰는 이름은 건너뜀) */
+  function nextLabelOf(kind) {
+    const prefix = kind === "개인" ? "개인" : "그룹";
+    const re = numberedRe(prefix);
+    const used = {};
+    let max = 0;
+    data.items.forEach(function (it) {
+      const label = String(it.label || "").trim();
+      used[label] = true;
+      const m = re.exec(label);
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    let n = max + 1;
+    while (used[prefix + n]) n++;
+    return prefix + n;
+  }
+
+  /* 그룹N·개인N 이름을 번호 순서대로 1부터 끊김 없이 다시 붙입니다 (지우거나 종류를 바꾼 뒤) */
+  function compactNumberedLabels() {
+    let touched = false;
+    ["그룹", "개인"].forEach(function (prefix) {
+      const re = numberedRe(prefix);
+      const list = [];
+      data.items.forEach(function (it) {
+        const m = re.exec(String(it.label || "").trim());
+        if (m) list.push({ item: it, n: Number(m[1]) });
+      });
+      list.sort(function (a, b) { return a.n - b.n; });
+      list.forEach(function (entry, idx) {
+        const target = prefix + (idx + 1);
+        if (entry.item.label !== target) {
+          entry.item.label = target;
+          touched = true;
+        }
+      });
+    });
+    return touched;
+  }
+
   /* ---------- 날짜 유틸 ---------- */
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -1763,6 +1819,8 @@ html, body { -webkit-text-size-adjust: 100%; }
     calMonth: null,
     selectedDate: null,
     editingUid: null,
+    editingLabel: "",
+    modalKind: "그룹",
     modalStatus: "미연락"
   };
 
@@ -2336,6 +2394,7 @@ html, body { -webkit-text-size-adjust: 100%; }
   }
 
   function render() {
+    if (compactNumberedLabels()) saveData();
     renderHero();
 
     Array.prototype.forEach.call(document.querySelectorAll(".nav-tab"), function (b) {
@@ -2352,6 +2411,29 @@ html, body { -webkit-text-size-adjust: 100%; }
   }
 
   /* ---------- 편집 시트 ---------- */
+  function autoResizeMembers() {
+    const el = document.getElementById("fMembers");
+    if (!el) return;
+    el.style.height = "auto";
+    const h = el.scrollHeight ? Math.min(Math.max(el.scrollHeight + 2, 60), 180) : 60;
+    el.style.height = h + "px";
+  }
+
+  /* 그룹/개인 버튼: 다음 번호를 넣고, 수정 중 원래 종류를 다시 누르면 원래 이름으로 복원 */
+  function setModalKind(kind, updateInput) {
+    state.modalKind = kind === "개인" ? "개인" : "그룹";
+    Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (b) {
+      b.classList.toggle("active", b.dataset.kind === state.modalKind);
+    });
+    if (!updateInput) return;
+    const field = document.getElementById("fLabel");
+    if (state.editingUid) {
+      field.value = state.modalKind === kindOfLabel(state.editingLabel) ? state.editingLabel : nextLabelOf(state.modalKind);
+    } else {
+      field.value = nextLabelOf(state.modalKind);
+    }
+  }
+
   function setModalStatus(val) {
     state.modalStatus = STATUS_ORDER.indexOf(val) >= 0 ? val : "미연락";
     Array.prototype.forEach.call(document.querySelectorAll("#fStatusGroup .seg-btn"), function (b) {
@@ -2364,8 +2446,13 @@ html, body { -webkit-text-size-adjust: 100%; }
     if (!item) return;
 
     state.editingUid = uid;
+    state.editingLabel = item.label || "";
     document.getElementById("sheetTitle").textContent = (item.label || "약속") + " 수정";
     document.getElementById("fLabel").value = item.label || "";
+    setModalKind(kindOfLabel(state.editingLabel), false);
+    Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (b) {
+      b.disabled = false;
+    });
     document.getElementById("fMembers").value = item.members || "";
     document.getElementById("fDate").value = item.date || "";
     const mealSelect = document.getElementById("fMeal");
@@ -2382,12 +2469,17 @@ html, body { -webkit-text-size-adjust: 100%; }
     delBtn.dataset.baseText = "삭제";
 
     modalBackdrop.classList.add("open");
+    autoResizeMembers();
   }
 
   function openAdd(prefillDate) {
     state.editingUid = null;
+    state.editingLabel = "";
     document.getElementById("sheetTitle").textContent = "새 청모 약속 추가";
-    document.getElementById("fLabel").value = "그룹" + (data.items.length + 1);
+    Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (b) {
+      b.disabled = false;
+    });
+    setModalKind("그룹", true);
     document.getElementById("fMembers").value = "";
     document.getElementById("fDate").value = prefillDate && isValidIso(prefillDate) ? prefillDate : "";
     document.getElementById("fMeal").value = "미정";
@@ -2397,6 +2489,7 @@ html, body { -webkit-text-size-adjust: 100%; }
 
     document.getElementById("btnDelete").style.display = "none";
     modalBackdrop.classList.add("open");
+    autoResizeMembers();
   }
 
   function closeModal() {
@@ -2440,6 +2533,14 @@ html, body { -webkit-text-size-adjust: 100%; }
   Array.prototype.forEach.call(document.querySelectorAll(".nav-tab"), function (btn) {
     btn.addEventListener("click", function () { switchTab(btn.dataset.tab); });
   });
+
+  Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (btn) {
+    btn.addEventListener("click", function () {
+      if (!btn.disabled) setModalKind(btn.dataset.kind, true);
+    });
+  });
+
+  document.getElementById("fMembers").addEventListener("input", autoResizeMembers);
 
   Array.prototype.forEach.call(document.querySelectorAll("#fStatusGroup .seg-btn"), function (btn) {
     btn.addEventListener("click", function () { setModalStatus(btn.dataset.val); });
@@ -2512,6 +2613,8 @@ html, body { -webkit-text-size-adjust: 100%; }
       state.selectedDate = payload.date;
     }
 
+    /* 종류를 바꿨거나 지운 이름이 있으면 그룹·개인 번호를 1부터 다시 정리 */
+    compactNumberedLabels();
     saveData();
     closeModal();
     render();
@@ -2522,6 +2625,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     armConfirm(btn, "정말 삭제할까요?", function () {
       if (state.editingUid) {
         data.items = data.items.filter(function (x) { return x.uid !== state.editingUid; });
+        compactNumberedLabels();
         saveData();
       }
       closeModal();
