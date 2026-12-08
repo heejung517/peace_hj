@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<!--
+  청모 플래너 · 피클(Pickle) 미니앱용 샘플 파일
+
+  쓰는 법
+  1) 이 파일을 내려받아 내 피클 채팅방에 첨부해요.
+  2) "이 파일로 내 청모 일정 관리 미니앱 만들어 줘"라고 보내요.
+  3) 피클이 내 계정에 나만의 미니앱으로 만들어 주면 앱 안에서 바로 써요.
+
+  - 들어 있는 일정·이름은 전부 가상 샘플이고 실제 인물 정보는 없어요.
+  - 입력한 내용은 피클 서버가 아니라 이 파일을 연 브라우저 안에만 저장돼요
+    (localStorage 키 cheongmo_planner_v1, 쓸 수 없는 브라우저에서는 메모리로 동작).
+  - 외부 폰트·스크립트를 부르지 않아 인터넷 없이도 이 파일 하나로 동작해요.
+  - 같은 화면의 웹 버전: https://heejung517.github.io/peace_hj/cheongmo-planner/
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
+<meta name="description" content="피클(Pickle) 미니앱으로 만들 수 있는 청모(청첩모임) 일정 관리 샘플 파일. 모든 데이터는 가상 예시이고, 외부 요청 없이 이 파일 하나로 동작해요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="청모 플래너 · 피클 미니앱용 샘플">
+<meta property="og:description" content="결혼 전 만나서 인사할 사람들을 한 팀씩. 달력·목록·지역별 3가지 보기, 상태 원터치 변경. 내 브라우저에만 저장되는 무료 웹 플래너.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="청모 플래너">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='88'%3E%F0%9F%92%8C%3C/text%3E%3C/svg%3E">
+<title>청모 플래너 · 피클 미니앱용 샘플</title>
+<style>
+  :root {
+    color-scheme: light dark;
+
+    --bg: #F8F9FA;
+    --bg-soft: #F2F4F7;
+    --surface: #FFFFFF;
+    --surface-2: #FAFAFB;
+    --ink: #1F2430;
+    --ink-sub: #667085;
+    --ink-muted: #98A2B3;
+    --line: #E8EAEE;
+    --line-soft: #F0F2F5;
+
+    --rose: #DFA3AA;
+    --rose-bg: #FBF3F4;
+    --rose-ink: #9B5C64;
+
+    --sage: #8CBCA4;
+    --sage-bg: #F1F7F4;
+    --sage-ink: #43705A;
+
+    --sky: #9BB4D4;
+    --sky-bg: #F3F6FB;
+    --sky-ink: #4A6280;
+
+    --amber: #DCBB95;
+    --amber-bg: #FAF5EE;
+    --amber-ink: #86633C;
+
+    --lav: #B0AAD2;
+    --lav-bg: #F5F4FB;
+    --lav-ink: #595182;
+
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    --shadow-lg: 0 8px 24px rgba(16, 24, 40, 0.08);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* 바탕 → 카드 → 서브 박스 순으로 한 단계씩 밝아지게 (영역이 검정으로 뭉개지지 않게) */
+      --bg: #0E1014;
+      --surface: #1A1D24;
+      --bg-soft: #242933;
+      --surface-2: #242933;
+
+      --ink: #EDEFF3;
+      --ink-sub: #A7AEBB;
+      --ink-muted: #7C8492;
+      --line: #323846;
+      --line-soft: #2A2F3B;
+
+      --rose: #D79AA0;
+      --rose-bg: rgba(215, 154, 160, 0.18);
+      --rose-ink: #F2C6CA;
+
+      --sage: #8CBCA4;
+      --sage-bg: rgba(140, 188, 164, 0.18);
+      --sage-ink: #C3E0CF;
+
+      --sky: #9BB4D4;
+      --sky-bg: rgba(155, 180, 212, 0.18);
+      --sky-ink: #CBDCEF;
+
+      --amber: #DCBB95;
+      --amber-bg: rgba(220, 187, 149, 0.18);
+      --amber-ink: #F0DCBF;
+
+      --lav: #B0AAD2;
+      --lav-bg: rgba(176, 170, 210, 0.18);
+      --lav-ink: #DAD5F2;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    letter-spacing: -0.02em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+
+  /* Header Card */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hero-title-wrap {
+    min-width: 0;
+  }
+
+  .hero-kicker {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    background: var(--bg-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 9px;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .dday-badge {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    text-align: center;
+    background: var(--rose-bg);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 8px 12px;
+    line-height: 1.35;
+  }
+
+  .dday-label {
+    font-size: 11px;
+    color: var(--ink-sub);
+    display: block;
+  }
+
+  .dday-val {
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--rose-ink);
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-top: 16px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .prog-seg {
+    height: 100%;
+    transition: width 0.35s ease;
+  }
+  .prog-done { background: var(--lav); }
+  .prog-confirmed { background: var(--sage); }
+  .prog-tbd { background: var(--amber); }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .stat-chip {
+    background: var(--bg-soft);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .stat-chip:active { transform: scale(0.97); }
+  .stat-chip.active { border-color: var(--rose); background: var(--rose-bg); }
+
+  .stat-num {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .mocheong-bar {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--bg-soft);
+    border-radius: 12px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .mocheong-bar strong { color: var(--ink); font-weight: 600; }
+  .mocheong-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mocheong-head { min-width: 0; }
+  /* 실제 이름이 들어가는 영역: 막대 안에서 한 칸으로 구분 */
+  .mocheong-names {
+    display: block;
+    min-width: 0;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-align: left;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  /* 막대를 누르면 설정에서 모청 전달 명단을 바로 고칠 수 있음 */
+  .mocheong-bar {
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+    border: 1px solid transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .mocheong-bar:active { background: var(--surface-2); }
+  .mocheong-bar:focus-visible { outline: none; border-color: var(--rose); }
+  .mocheong-edit {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+  .mocheong-empty { color: var(--ink-muted); }
+
+  /* Tabs & Controls */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 14px;
+    background: var(--bg-soft);
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--line-soft);
+  }
+
+  .nav-tab {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--ink-sub);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px 10px 34px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--ink); }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  .pill-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 0 4px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .pill-scroll::-webkit-scrollbar { display: none; }
+
+  .filter-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-sub);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .filter-pill.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  /* Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .cards-grid > * { min-width: 0; }
+  @media (min-width: 700px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .item-card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-card:active { transform: scale(0.985); }
+  .item-card.status-done { opacity: 0.72; }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .group-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+  .tag-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .type-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--rose);
+    flex-shrink: 0;
+  }
+  .type-dot.personal { background: var(--sky); }
+
+  .status-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .st-uncontacted { background: var(--bg-soft); color: var(--ink-sub); }
+  .st-pending { background: var(--amber-bg); color: var(--amber-ink); }
+  .st-confirmed { background: var(--sage-bg); color: var(--sage-ink); }
+  .st-done { background: var(--lav-bg); color: var(--lav-ink); }
+
+  .card-names {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+  }
+
+  .meta-tag {
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    padding: 3px 8px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .meta-tag.has-date {
+    background: var(--sky-bg);
+    border-color: transparent;
+    color: var(--sky-ink);
+    font-weight: 600;
+  }
+
+  .card-memo {
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    background: var(--bg-soft);
+    padding: 7px 10px;
+    border-radius: 10px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  /* Calendar View */
+  .cal-wrap {
+    margin-top: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .cal-month-title {
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .cal-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .cal-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cal-btn.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .cal-weekdays span:first-child { color: var(--rose); }
+  .cal-weekdays span:last-child { color: var(--sky); }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-cell {
+    min-width: 0;
+    min-height: 62px;
+    border-radius: 12px;
+    padding: 5px 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .cal-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+  .cal-cell.selected {
+    border-color: var(--rose-ink);
+    background: var(--rose-bg);
+  }
+  .cal-cell.wedding-day {
+    border-color: var(--rose-ink);
+    background: var(--rose-bg);
+  }
+
+  .cal-day-num {
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--ink);
+  }
+  .cal-cell.sun .cal-day-num { color: var(--rose-ink); }
+  .cal-cell.sat .cal-day-num { color: var(--sky-ink); }
+
+  .cal-event-chip {
+    min-width: 0;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 4px;
+    border-radius: 6px;
+    background: var(--sage-bg);
+    color: var(--sage-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cal-event-chip.pending { background: var(--amber-bg); color: var(--amber-ink); }
+  .cal-event-chip.done { background: var(--lav-bg); color: var(--lav-ink); text-decoration: line-through; }
+  .cal-event-chip.st-none { background: var(--bg-soft); color: var(--ink-sub); }
+
+  /* 폰 폭에서는 이름 칩 대신 상태 점으로만 표시 (칸이 좁아 이름이 잘리는 문제 방지) */
+  .cal-dots {
+    display: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    margin-top: auto;
+    padding: 2px 0 1px;
+  }
+  .cal-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    flex-shrink: 0;
+  }
+  .cal-dot.pending { background: var(--amber); }
+  .cal-dot.done { background: var(--lav); }
+  .cal-dot.st-none { background: var(--ink-muted); }
+
+  @media (max-width: 430px) {
+    .cal-event-chip:not(.wed-day) { display: none; }
+    .cal-dots { display: flex; }
+    .cal-event-chip.wed-day .chip-txt { display: none; }
+  }
+
+  .cal-day-detail {
+    margin-top: 14px;
+  }
+  .cal-detail-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    margin: 0 0 8px;
+  }
+
+  /* Region View */
+  .region-section {
+    margin-top: 14px;
+  }
+  .region-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 2px 8px;
+  }
+  .region-title {
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .region-count {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--ink-sub);
+    background: var(--bg-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  /* Floating Footer */
+  .fab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 75%, transparent);
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .fab-inner {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .btn-sync {
+    flex: 1;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-add {
+    border: 0;
+    background: var(--ink);
+    color: var(--surface);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Modal / Sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.36);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+  }
+  @media (min-width: 640px) {
+    .sheet { border-radius: 20px; padding: 24px; }
+  }
+
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sheet-title {
+    min-width: 0;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sheet-close {
+    flex-shrink: 0;
+    border: 0;
+    background: var(--bg-soft);
+    color: var(--ink);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    margin-bottom: 5px;
+  }
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--ink); }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .form-row > .form-group {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* 한 줄 입력·선택 칸: 폭·높이를 똑같이 맞춰 날짜/식사가 겹치지 않게 */
+  .form-input, .form-select {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 46px;
+    line-height: 1.3;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  /* 날짜 칸: iOS Safari에서 값 텍스트가 위로 쏠리지 않게 칸 높이의 세로 가운데에 맞춤 */
+  input[type="date"].form-input {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 12px;
+    text-align: left;
+    line-height: normal;
+  }
+  input[type="date"].form-input::-webkit-date-and-time-value {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 1.4em;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    line-height: normal;
+  }
+  input[type="date"].form-input::-webkit-datetime-edit {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 0;
+    padding: 0;
+    line-height: normal;
+  }
+  input[type="date"].form-input::-webkit-datetime-edit-fields-wrapper {
+    margin: 0;
+    padding: 0;
+  }
+  input[type="date"].form-input::-webkit-calendar-picker-indicator {
+    margin: 0;
+    padding: 0;
+    align-self: center;
+  }
+
+  .seg-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-sub);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+  .seg-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .btn-save {
+    flex: 1;
+    border: 0;
+    background: var(--ink);
+    color: var(--surface);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .btn-del {
+    border: 1px solid var(--line);
+    background: var(--rose-bg);
+    color: var(--rose-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 12px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+
+/* ===== 웹 배포용 추가 스타일 ===== */
+[hidden] { display: none !important; }
+
+html, body { -webkit-text-size-adjust: 100%; }
+
+.hero-sub {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+
+.dday-badge {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 82px;
+  white-space: nowrap;
+}
+.dday-label, .dday-val { display: block; white-space: nowrap; text-align: center; }
+.dday-badge:active { transform: scale(0.97); }
+.dday-val.unset {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-sub);
+}
+
+.mocheong-bar { display: flex; flex-direction: column; align-items: stretch; }
+.mocheong-bar span { min-width: 0; }
+.mocheong-head,
+.mocheong-top { min-width: 0; }
+.mocheong-edit { flex-shrink: 0; }
+.mocheong-names {
+  display: block;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.sample-banner {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sb-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sb-desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+.sb-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.btn-mini {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.btn-mini.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.btn-mini:active { transform: scale(0.97); }
+
+.cal-nav {
+  max-width: 62%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cal-nav::-webkit-scrollbar { display: none; }
+.cal-btn { white-space: nowrap; flex-shrink: 0; }
+
+.cal-cell.today {
+  box-shadow: inset 0 0 0 1.5px var(--sky);
+}
+.cal-cell.today .cal-day-num {
+  color: var(--sky-ink);
+  font-weight: 600;
+}
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.detail-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-sub);
+}
+.btn-add-sm {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--rose-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-add-sm:active { transform: scale(0.97); }
+
+.empty-cta {
+  margin-top: 14px;
+  padding: 26px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  text-align: center;
+}
+.empty-cta .ec-title {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.empty-cta p {
+  margin: 7px 0 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+.empty-cta .ec-btns {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.list-count {
+  margin: 6px 2px 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.filter-hint {
+  margin: 2px 2px 0;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.footnote {
+  margin: 18px 2px 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+  text-align: center;
+  word-break: keep-all;
+}
+.foot-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.settings-btns a.btn-secondary {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.form-input, .form-textarea, .form-select,
+.search-box input {
+  font-size: 16px; /* iOS 자동 확대 방지 */
+}
+.search-box input { padding-top: 9px; padding-bottom: 9px; }
+.form-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) calc(50% + 1px), calc(100% - 11px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+.field-hint {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+
+.settings-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.settings-section h3 {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.settings-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+.btn-secondary {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.btn-secondary:active { transform: scale(0.99); }
+.settings-btns .btn-del { width: 100%; }
+
+.howto {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+.howto li + li { margin-top: 4px; }
+.howto strong { color: var(--ink); }
+
+.btn-sync {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+@media (max-width: 520px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .form-row > .form-group {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cal-nav {
+    max-width: 100%;
+    width: 100%;
+  }
+  .cal-month-title { font-size: 17px; }
+}
+
+@media (max-width: 380px) {
+  .hero-title { font-size: 20px; }
+  .stat-chip { padding: 7px 4px; }
+  .stat-lbl { font-size: 10.5px; }
+}
+/* ===== 다크 모드: 영역 경계 보강 ===== */
+@media (prefers-color-scheme: dark) {
+  .stat-chip {
+    border-color: var(--line-soft);
+  }
+  .stat-chip.active {
+    border-color: var(--rose);
+  }
+  .hero-kicker {
+    border: 1px solid var(--line-soft);
+  }
+  .nav-tabs {
+    border-color: var(--line);
+  }
+  .nav-tab.active {
+    background: #333947;
+    color: #F4F6F9;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .cal-cell {
+    border-color: var(--line-soft);
+  }
+  .cal-cell.empty {
+    border-color: transparent;
+  }
+  .cal-cell.selected,
+  .cal-cell.wedding-day {
+    border-color: var(--rose);
+  }
+  .dday-badge {
+    border-color: rgba(215, 154, 160, 0.45);
+  }
+  .mocheong-bar {
+    border: 1px solid var(--line-soft);
+  }
+  .progress-bar {
+    box-shadow: inset 0 0 0 1px var(--line-soft);
+  }
+  .card-memo {
+    border: 1px solid var(--line-soft);
+  }
+  .meta-tag {
+    border-color: var(--line);
+  }
+  .empty-cta {
+    border-color: var(--line);
+  }
+  .sheet {
+    border: 1px solid var(--line);
+  }
+  .modal-backdrop {
+    background: rgba(4, 6, 10, 0.62);
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-top">
+      <div class="hero-title-wrap">
+        <span class="hero-kicker">💌 청모(청첩모임) 일정 관리</span>
+        <h1 class="hero-title">청모 플래너</h1>
+        <p class="hero-sub">결혼 전, 만나서 인사할 사람들을 한 팀씩 정리해요.</p>
+      </div>
+      <button class="dday-badge" id="ddayBadge" type="button" title="예식일 바꾸기">
+        <span class="dday-label" id="ddayLabel">본식까지</span>
+        <span class="dday-val" id="ddayVal">D-</span>
+      </button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="prog-seg prog-done" id="progDone" style="width:0%"></div>
+        <div class="prog-seg prog-confirmed" id="progConf" style="width:0%"></div>
+        <div class="prog-seg prog-tbd" id="progPend" style="width:0%"></div>
+      </div>
+      <div class="stat-row" id="statRow"></div>
+    </div>
+
+    <button type="button" class="mocheong-bar" id="mocheongBar" aria-haspopup="dialog">
+      <span class="mocheong-top">
+        <span class="mocheong-head">📮 <strong>모청 전달</strong></span>
+        <span class="mocheong-edit" aria-hidden="true">✎ 수정</span>
+      </span>
+      <span class="mocheong-names" id="mocheongText"></span>
+    </button>
+
+    <div class="sample-banner" id="sampleBanner" hidden>
+      <span class="sb-title">지금은 샘플 데이터로 둘러보는 중이에요</span>
+      <span class="sb-desc">내 예식일과 약속으로 바꾸면 바로 내 청모 관리에 쓸 수 있어요. 모든 내용은 이 브라우저에만 저장돼요.</span>
+      <div class="sb-btns">
+        <button type="button" class="btn-mini primary" id="btnStartMine">내 일정으로 시작</button>
+        <button type="button" class="btn-mini" id="btnKeepSample">샘플로 둘러보기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- View Tabs -->
+  <div class="nav-tabs" role="tablist">
+    <button type="button" class="nav-tab active" data-tab="calendar" role="tab">📅 달력</button>
+    <button type="button" class="nav-tab" data-tab="list" role="tab">📋 전체 목록</button>
+    <button type="button" class="nav-tab" data-tab="region" role="tab">📍 지역별</button>
+  </div>
+
+  <!-- Main Content -->
+  <main id="mainView"></main>
+
+  <p class="footnote">
+    일정은 이 브라우저(내 폰)에만 저장되고 서버로 전송되지 않아요.<br>
+    브라우저 기록을 지우거나 다른 기기로 열면 새로 시작돼요. · 예시 데이터는 실제 인물과 무관합니다.
+  </p>
+</div>
+
+<!-- Bottom Action Bar -->
+<div class="fab-bar">
+  <div class="fab-inner">
+    <button type="button" class="btn-sync" id="btnOpenSettings"><span>⚙️</span><span>설정</span></button>
+    <button type="button" class="btn-add" id="btnOpenAdd">+ 새 약속</button>
+  </div>
+</div>
+
+<!-- Edit / Detail Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheetTitle">약속 수정</h2>
+      <button type="button" class="sheet-close" id="btnCloseModal" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="fLabel">구분 이름</label>
+      <div class="seg-group" id="fKindGroup" style="margin-bottom: 8px;">
+        <button type="button" class="seg-btn active" data-kind="그룹">그룹</button>
+        <button type="button" class="seg-btn" data-kind="개인">개인</button>
+      </div>
+      <input class="form-input" id="fLabel" placeholder="예: 그룹1 또는 개인1">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="fMembers">참석자</label>
+      <textarea class="form-textarea" id="fMembers" rows="2" placeholder="이름을 쉼표로 구분해 입력" style="line-height:1.5;min-height:60px;max-height:180px;"></textarea>
+    </div>
+
+    <div class="form-group">
+      <span class="form-label">상태</span>
+      <div class="seg-group" id="fStatusGroup">
+        <button type="button" class="seg-btn" data-val="미연락">미연락</button>
+        <button type="button" class="seg-btn" data-val="조율중">조율중</button>
+        <button type="button" class="seg-btn" data-val="확정">확정</button>
+        <button type="button" class="seg-btn" data-val="완료">완료</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="fDate">날짜</label>
+      <input type="date" class="form-input" id="fDate">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="fMonth">예정 월</label>
+        <select class="form-select" id="fMonth">
+          <option value="미정">미정</option>
+          <option value="2월">2월</option>
+          <option value="3월">3월</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fMeal">식사</label>
+        <select class="form-select" id="fMeal">
+          <option value="미정">미정</option>
+          <option value="점심">점심</option>
+          <option value="저녁">저녁</option>
+          <option value="카페">카페</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="fPlace">장소</label>
+      <input class="form-input" id="fPlace" placeholder="예: 강남, 양재, 대전">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="fMemo">메모</label>
+      <textarea class="form-textarea" id="fMemo" rows="3" placeholder="시간대, 참고사항 등"></textarea>
+      <p class="field-hint">날짜를 비워 두면 '날짜 미정'으로 저장돼요. 예정 월은 2·3월 필터에 쓰여요.</p>
+    </div>
+
+    <div class="sheet-actions" id="sheetActions">
+      <button type="button" class="btn-del" id="btnDelete" style="display:none">삭제</button>
+      <button type="button" class="btn-save" id="btnSave">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="settingsTitle">설정</h2>
+      <button type="button" class="sheet-close" id="btnCloseSettings" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="sWeddingDate">내 예식일</label>
+      <input type="date" class="form-input" id="sWeddingDate">
+      <p class="field-hint">비워 두면 D-Day 없이 일정만 관리해요.</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="sMocheong">모청 전달 손님 (선택)</label>
+      <input class="form-input" id="sMocheong" placeholder="예: 이모, 삼촌, 직장 동기 2명">
+      <p class="field-hint">적어 두면 화면 위쪽에 메모처럼 보여요.</p>
+    </div>
+
+    <div class="sheet-actions">
+      <button type="button" class="btn-save" id="btnSaveSettings">저장하기</button>
+    </div>
+
+    <div class="settings-section">
+      <h3>데이터</h3>
+      <p class="field-hint">이 브라우저에만 저장돼요. 폰을 바꾸거나 브라우저 기록을 지우면 사라져요.</p>
+      <div class="settings-btns">
+        <button type="button" class="btn-secondary" id="btnLoadSample">샘플 데이터로 초기화</button>
+        <button type="button" class="btn-del" id="btnClearAll">전체 비우고 새로 시작</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>이 파일 쓰는 법</h3>
+      <p class="field-hint">이 파일은 피클(Pickle) 미니앱으로 만들 수 있는 <strong>샘플</strong>이에요. 일정·이름은 모두 가상 데이터이고, 입력한 내용은 이 브라우저에만 저장돼요.</p>
+      <ol class="howto">
+        <li>이 파일을 내 피클 채팅방에 첨부해요.</li>
+        <li>&ldquo;이 파일로 내 청모 일정 관리 미니앱 만들어 줘&rdquo;라고 보내요.</li>
+        <li>내 계정에 미니앱으로 만들어지면 앱 안에서 바로 써요.</li>
+      </ol>
+    </div>
+
+    <div class="settings-section">
+      <h3>이렇게 써요</h3>
+      <ol class="howto">
+        <li>만날 사람들을 <strong>그룹</strong>(여러 명)이나 <strong>개인</strong>으로 묶어 <strong>+ 새 약속</strong>으로 추가해요.</li>
+        <li>카드의 상태 뱃지를 누르면 <strong>미연락 → 조율중 → 확정 → 완료</strong> 순서로 바뀌어요.</li>
+        <li>목록에서는 <strong>상태</strong>뿐 아니라 <strong>2월·3월</strong>, <strong>점심·저녁</strong>으로도 여러 개씩 골려 볼 수 있어요.</li>
+        <li>달력에서 날짜를 누르면 그날 약속이 보이고, <strong>이 날 약속 추가</strong>로 바로 넣을 수 있어요.</li>
+        <li>아이폰은 <strong>공유 → 홈 화면에 추가</strong>를 하면 앱처럼 열 수 있어요.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 상수 ---------- */
+  const STORE_KEY = "cheongmo_planner_v1";
+  /* 샘플은 가상의 예식일(2027-04-17)과 2·3월 청모로만 구성합니다 (실제 인물·실제 일정과 무관) */
+  const SAMPLE_SPEC = [
+    { label: "그룹1", members: "김하늘, 이서윤, 박도연", status: "완료", date: "2027-02-06", month: "2월", meal: "점심", place: "강남", memo: "토요일 점심" },
+    { label: "그룹2", members: "최민서, 정우진, 한지호, 오세림", status: "완료", date: "2027-02-07", month: "2월", meal: "저녁", place: "양재", memo: "일요일 저녁" },
+    { label: "개인2", members: "신도경", status: "미연락", date: "2027-02-10", month: "2월", meal: "저녁", place: "강남", memo: "평일 저녁" },
+    { label: "개인1", members: "양세빈", status: "확정", date: "2027-02-11", month: "2월", meal: "점심", place: "여의도", memo: "평일 점심" },
+    { label: "그룹4", members: "강예린, 문태호, 배수민, 임하준", status: "조율중", date: "2027-02-13", month: "2월", meal: "저녁", place: "수원", memo: "토요일 저녁, 2주 중으로" },
+    { label: "그룹3", members: "서지안, 유하람, 남기태", status: "확정", date: "2027-02-14", month: "2월", meal: "점심", place: "판교", memo: "일요일 점심" },
+    { label: "그룹5", members: "윤소라, 장민규", status: "조율중", date: "2027-02-20", month: "2월", meal: "점심", place: "사당", memo: "토요일 점심" },
+    { label: "그룹6", members: "김재훈, 이도현, 박세영, 조은결, 권나영", status: "확정", date: "2027-02-21", month: "2월", meal: "저녁", place: "강남", memo: "일요일 저녁" },
+    { label: "개인4", members: "최유진", status: "확정", date: "2027-03-13", month: "3월", meal: "저녁", place: "대전", memo: "토요일 저녁, KTX" },
+    { label: "그룹9", members: "오하린, 배준서, 문가온", status: "미연락", date: "2027-03-20", month: "3월", meal: "점심", place: "강남", memo: "토요일 점심" },
+    { label: "개인5", members: "한서준", status: "미연락", date: "2027-03-27", month: "3월", meal: "저녁", place: "수원", memo: "토요일 저녁" },
+    { label: "그룹7", members: "홍지수, 신유찬", status: "미연락", date: "", month: "3월", meal: "점심", place: "대전", memo: "주말, KTX" },
+    { label: "개인3", members: "임세아", status: "조율중", date: "", month: "3월", meal: "점심", place: "판교", memo: "주말" },
+    { label: "그룹8", members: "변하늘", status: "미연락", date: "", month: "미정", meal: "미정", place: "부산", memo: "주말, 날짜 조율 필요" }
+  ];
+  const SAMPLE_WEDDING_DATE = "2027-04-17"; // 가상의 예식일 (실제 예식일과 무관)
+
+  const STATUS_ORDER = ["미연락", "조율중", "확정", "완료"];
+  const MONTH_FILTERS = ["2월", "3월"];
+  const MEAL_FILTERS = ["점심", "저녁"];
+  const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+  /* ---------- 저장소 (localStorage, 실패 시 인메모리) ---------- */
+  const memoryStore = {};
+
+  function readStore() {
+    try {
+      const v = window.localStorage.getItem(STORE_KEY);
+      return v === null ? null : v;
+    } catch (e) {
+      return Object.prototype.hasOwnProperty.call(memoryStore, STORE_KEY) ? memoryStore[STORE_KEY] : null;
+    }
+  }
+
+  function writeStore(value) {
+    memoryStore[STORE_KEY] = value;
+    try {
+      window.localStorage.setItem(STORE_KEY, value);
+    } catch (e) {
+      /* 사파리 시크릿 모드 등: 메모리에만 유지 */
+    }
+  }
+
+  function cloneItems(items) {
+    return items.map(function (it) {
+      return {
+        uid: it.uid,
+        label: it.label,
+        members: it.members,
+        status: it.status,
+        date: it.date,
+        month: it.month,
+        meal: it.meal,
+        place: it.place,
+        memo: it.memo
+      };
+    });
+  }
+
+  function newUid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalizeItem(raw) {
+    return {
+      uid: raw.uid || newUid(),
+      label: typeof raw.label === "string" ? raw.label : "",
+      members: typeof raw.members === "string" ? raw.members : "",
+      status: STATUS_ORDER.indexOf(raw.status) >= 0 ? raw.status : "미연락",
+      date: typeof raw.date === "string" ? raw.date : "",
+      month: typeof raw.month === "string" && raw.month ? raw.month : "미정",
+      meal: typeof raw.meal === "string" && raw.meal ? raw.meal : "미정",
+      place: typeof raw.place === "string" ? raw.place : "",
+      memo: typeof raw.memo === "string" ? raw.memo : ""
+    };
+  }
+
+  function sampleData() {
+    const items = SAMPLE_SPEC.map(function (s, i) {
+      return {
+        uid: "sample-" + (i + 1),
+        label: s.label,
+        members: s.members,
+        status: s.status,
+        date: s.date || "",
+        month: s.month || "미정",
+        meal: s.meal,
+        place: s.place,
+        memo: s.memo
+      };
+    });
+    return {
+      version: 1,
+      weddingDate: SAMPLE_WEDDING_DATE,
+      mocheong: "이모, 삼촌, 직장 동기 2명",
+      isSample: true,
+      hintDismissed: false,
+      items: items
+    };
+  }
+
+  function emptyData(weddingDate) {
+    return {
+      version: 1,
+      weddingDate: weddingDate || "",
+      mocheong: "",
+      isSample: false,
+      hintDismissed: false,
+      items: []
+    };
+  }
+
+  function loadData() {
+    const raw = readStore();
+    if (!raw) return sampleData();
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      return sampleData();
+    }
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)) {
+      return sampleData();
+    }
+    return {
+      version: 1,
+      weddingDate: typeof parsed.weddingDate === "string" ? parsed.weddingDate : "",
+      mocheong: typeof parsed.mocheong === "string" ? parsed.mocheong : "",
+      isSample: parsed.isSample === true,
+      hintDismissed: parsed.hintDismissed === true,
+      items: parsed.items.filter(function (it) { return it && typeof it === "object"; }).map(normalizeItem)
+    };
+  }
+
+  let data = loadData();
+
+  function saveData() {
+    writeStore(JSON.stringify(data));
+  }
+
+  /* ---------- 그룹·개인 번호 자동 매기기·정리 ---------- */
+  function kindOfLabel(label) {
+    return /^개인/.test(String(label || "").trim()) ? "개인" : "그룹";
+  }
+
+  function numberedRe(prefix) {
+    return prefix === "개인" ? /^개인(\d+)$/ : /^그룹(\d+)$/;
+  }
+
+  /* 그룹/개인 버튼을 누를 때 넣을 다음 번호 (이미 쓰는 이름은 건너뜀) */
+  function nextLabelOf(kind) {
+    const prefix = kind === "개인" ? "개인" : "그룹";
+    const re = numberedRe(prefix);
+    const used = {};
+    let max = 0;
+    data.items.forEach(function (it) {
+      const label = String(it.label || "").trim();
+      used[label] = true;
+      const m = re.exec(label);
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    let n = max + 1;
+    while (used[prefix + n]) n++;
+    return prefix + n;
+  }
+
+  /* 그룹N·개인N 이름을 번호 순서대로 1부터 끊김 없이 다시 붙입니다 (지우거나 종류를 바꾼 뒤) */
+  function compactNumberedLabels() {
+    let touched = false;
+    ["그룹", "개인"].forEach(function (prefix) {
+      const re = numberedRe(prefix);
+      const list = [];
+      data.items.forEach(function (it) {
+        const m = re.exec(String(it.label || "").trim());
+        if (m) list.push({ item: it, n: Number(m[1]) });
+      });
+      list.sort(function (a, b) { return a.n - b.n; });
+      list.forEach(function (entry, idx) {
+        const target = prefix + (idx + 1);
+        if (entry.item.label !== target) {
+          entry.item.label = target;
+          touched = true;
+        }
+      });
+    });
+    return touched;
+  }
+
+  /* ---------- 날짜 유틸 ---------- */
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function todayIso() {
+    const t = new Date();
+    return t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate());
+  }
+
+  function parseIso(iso) {
+    if (!iso || typeof iso !== "string") return null;
+    const p = iso.split("-").map(Number);
+    if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+
+  function isValidIso(iso) {
+    if (!iso || typeof iso !== "string") return false;
+    const p = iso.split("-").map(Number);
+    if (p.length !== 3) return false;
+    const d = parseIso(iso);
+    if (!d || isNaN(d.getTime())) return false;
+    if (p[0] < 1900 || p[0] > 2200) return false;
+    // 2027-02-31 같은 값을 걸러냅니다
+    return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
+  }
+
+  function daysUntil(iso) {
+    const target = parseIso(iso);
+    if (!target) return null;
+    target.setHours(0, 0, 0, 0);
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return Math.round((target - now) / 86400000);
+  }
+
+  function monthKeyOf(iso) {
+    return iso && iso.length >= 7 ? iso.slice(0, 7) : null;
+  }
+
+  function addMonths(key, n) {
+    const p = key.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1 + n, 1);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+  }
+
+  function monthTitle(key) {
+    const p = key.split("-").map(Number);
+    return p[0] + "년 " + p[1] + "월";
+  }
+
+  function monthTabLabel(key, isFirst) {
+    const p = key.split("-").map(Number);
+    if (isFirst || p[1] === 1) return String(p[0] % 100).padStart(2, "0") + "." + p[1] + "월";
+    return p[1] + "월";
+  }
+
+  function weekdayOf(iso) {
+    const d = parseIso(iso);
+    return d ? WEEKDAYS[d.getDay()] : "";
+  }
+
+  function formatDateShort(iso) {
+    const d = parseIso(iso);
+    if (!d) return "";
+    const tail = " (" + WEEKDAYS[d.getDay()] + ")";
+    // 해가 다르면 연도를 같이 보여 줘야 3/11처럼 헷갈리지 않습니다
+    if (d.getFullYear() !== new Date().getFullYear()) {
+      return d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate() + tail;
+    }
+    return (d.getMonth() + 1) + "/" + d.getDate() + tail;
+  }
+
+  function formatDateFull(iso) {
+    const d = parseIso(iso);
+    if (!d) return "";
+    return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WEEKDAYS[d.getDay()] + ")";
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function statusClass(st) {
+    if (st === "확정") return "st-confirmed";
+    if (st === "조율중") return "st-pending";
+    if (st === "완료") return "st-done";
+    return "st-uncontacted";
+  }
+
+  // 달력 칸의 점·칩 색상 (상태별)
+  function chipClassOf(st) {
+    if (st === "완료") return "done";
+    if (st === "조율중") return "pending";
+    if (st === "확정") return "confirmed";
+    return "st-none";
+  }
+
+  function memberNames(members) {
+    return (members || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function shortNames(members) {
+    const arr = memberNames(members);
+    if (arr.length === 0) return "참석자 미정";
+    if (arr.length <= 2) return arr.join(", ");
+    return arr[0] + ", " + arr[1] + " 외 " + (arr.length - 2) + "명";
+  }
+
+  function sortedItems(items) {
+    return items.slice().sort(function (a, b) {
+      const ad = a.date && isValidIso(a.date) ? a.date : "9999-99-99";
+      const bd = b.date && isValidIso(b.date) ? b.date : "9999-99-99";
+      if (ad !== bd) return ad < bd ? -1 : 1;
+      return String(a.label).localeCompare(String(b.label), "ko");
+    });
+  }
+
+  /* ---------- 화면 상태 ---------- */
+  const state = {
+    tab: "calendar",
+    statusFilters: [],
+    monthFilters: [],
+    mealFilters: [],
+    search: "",
+    calMonth: null,
+    selectedDate: null,
+    editingUid: null,
+    editingLabel: "",
+    modalKind: "그룹",
+    modalStatus: "미연락"
+  };
+
+  const main = document.getElementById("mainView");
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const settingsBackdrop = document.getElementById("settingsBackdrop");
+
+  /* ---------- 두 번 눌러 확인 ---------- */
+  function armConfirm(btn, armedText, onConfirm) {
+    if (btn.dataset.armed === "1") {
+      btn.dataset.armed = "0";
+      if (btn._resetTimer) clearTimeout(btn._resetTimer);
+      btn.textContent = btn.dataset.baseText || btn.textContent;
+      onConfirm();
+      return;
+    }
+    btn.dataset.baseText = btn.textContent;
+    btn.dataset.armed = "1";
+    btn.textContent = armedText;
+    if (btn._resetTimer) clearTimeout(btn._resetTimer);
+    btn._resetTimer = setTimeout(function () {
+      btn.dataset.armed = "0";
+      btn.textContent = btn.dataset.baseText;
+    }, 6000);
+  }
+
+  function clearArm(btn) {
+    btn.dataset.armed = "0";
+    if (btn._resetTimer) clearTimeout(btn._resetTimer);
+    if (btn.dataset.baseText) btn.textContent = btn.dataset.baseText;
+  }
+
+  /* ---------- Hero ---------- */
+  function renderHero() {
+    const ddayVal = document.getElementById("ddayVal");
+    const ddayLabel = document.getElementById("ddayLabel");
+
+    if (isValidIso(data.weddingDate)) {
+      const n = daysUntil(data.weddingDate);
+      ddayVal.textContent = n >= 0 ? "D-" + n : "D+" + Math.abs(n);
+      ddayVal.classList.remove("unset");
+      ddayLabel.textContent = n >= 0 ? "본식까지" : "본식 후";
+    } else {
+      ddayVal.textContent = "예식일 설정";
+      ddayVal.classList.add("unset");
+      ddayLabel.textContent = "내 예식일";
+    }
+
+    const items = data.items;
+    const total = items.length;
+    const counts = { "미연락": 0, "조율중": 0, "확정": 0, "완료": 0 };
+    items.forEach(function (it) {
+      if (counts[it.status] === undefined) counts["미연락"] += 1;
+      else counts[it.status] += 1;
+    });
+    const denom = total || 1;
+
+    document.getElementById("progDone").style.width = (counts["완료"] / denom) * 100 + "%";
+    document.getElementById("progConf").style.width = (counts["확정"] / denom) * 100 + "%";
+    document.getElementById("progPend").style.width = (counts["조율중"] / denom) * 100 + "%";
+
+    const row = document.getElementById("statRow");
+    const chips = [
+      { key: "확정", label: "확정", val: counts["확정"] },
+      { key: "조율중", label: "조율중", val: counts["조율중"] },
+      { key: "미연락", label: "미연락", val: counts["미연락"] },
+      { key: "완료", label: "완료", val: counts["완료"] }
+    ];
+    row.innerHTML = chips.map(function (c) {
+      const on = state.statusFilters.indexOf(c.key) >= 0 && state.tab === "list";
+      return '<div class="stat-chip' + (on ? " active" : "") + '" data-filter="' + c.key + '" role="button" tabindex="0" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="stat-num">' + c.val + '</span>' +
+        '<span class="stat-lbl">' + c.label + '</span>' +
+        '</div>';
+    }).join("");
+
+    Array.prototype.forEach.call(row.querySelectorAll(".stat-chip"), function (el) {
+      el.addEventListener("click", function () {
+        toggleStatusFilter(el.dataset.filter);
+        if (state.tab !== "list") switchTab("list");
+        else render();
+      });
+    });
+
+    const bar = document.getElementById("mocheongBar");
+    const barText = document.getElementById("mocheongText");
+    const moNames = data.mocheong && data.mocheong.trim() ? data.mocheong.trim() : "";
+    barText.textContent = moNames || "아직 없음";
+    barText.classList.toggle("mocheong-empty", !moNames);
+    bar.hidden = false;
+
+    const banner = document.getElementById("sampleBanner");
+    banner.hidden = !(data.isSample && !data.hintDismissed);
+  }
+
+  /* ---------- 카드 ---------- */
+  function createCard(item) {
+    const card = document.createElement("article");
+    card.className = "item-card" + (item.status === "완료" ? " status-done" : "");
+    const isPersonal = /^개인/.test(item.label || "");
+    const dateLabel = item.date && isValidIso(item.date) ? formatDateShort(item.date) : "날짜 미정";
+    const label = (item.label || "").trim() || "이름 없는 약속";
+
+    card.innerHTML =
+      '<div class="card-top">' +
+        '<span class="group-tag"><span class="type-dot' + (isPersonal ? " personal" : "") + '"></span><span class="tag-name">' + escapeHtml(label) + '</span></span>' +
+        '<button type="button" class="status-badge ' + statusClass(item.status) + '" title="눌러서 상태 바꾸기" aria-label="상태 변경: ' + escapeHtml(item.status) + '">' + escapeHtml(item.status) + '</button>' +
+      '</div>' +
+      '<div class="card-names">' + escapeHtml(shortNames(item.members)) + '</div>' +
+      '<div class="card-meta">' +
+        '<span class="meta-tag' + (item.date ? " has-date" : "") + '">📅 ' + escapeHtml(dateLabel) + '</span>' +
+        '<span class="meta-tag">📍 ' + escapeHtml(item.place || "미정") + '</span>' +
+        '<span class="meta-tag">🍽️ ' + escapeHtml(item.meal || "미정") + '</span>' +
+        (item.month && item.month !== "미정" ? '<span class="meta-tag">🗓️ ' + escapeHtml(item.month) + '</span>' : '') +
+      '</div>' +
+      (item.memo ? '<div class="card-memo">' + escapeHtml(item.memo) + '</div>' : "");
+
+    card.querySelector(".status-badge").addEventListener("click", function (e) {
+      e.stopPropagation();
+      const idx = STATUS_ORDER.indexOf(item.status);
+      item.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+      const found = data.items.filter(function (x) { return x.uid === item.uid; })[0];
+      if (found) found.status = item.status;      saveData();
+      render();
+    });
+
+    card.addEventListener("click", function () {
+      openEdit(item.uid);
+    });
+
+    return card;
+  }
+
+  function makeEmptyCta(opts) {
+    const wrap = document.createElement("div");
+    wrap.className = "empty-cta";
+    wrap.innerHTML =
+      '<div class="ec-title">' + escapeHtml(opts.title) + '</div>' +
+      '<p>' + escapeHtml(opts.desc) + '</p>' +
+      '<div class="ec-btns">' +
+        '<button type="button" class="btn-mini primary" data-act="add">+ 약속 추가</button>' +
+        '<button type="button" class="btn-mini" data-act="sample">샘플 데이터 보기</button>' +
+      '</div>';
+
+    wrap.querySelector('[data-act="add"]').addEventListener("click", function () {
+      openAdd(null);
+    });
+    wrap.querySelector('[data-act="sample"]').addEventListener("click", function () {
+      loadSampleWithConfirm();
+    });
+    return wrap;
+  }
+
+  /* ---------- 달력 ---------- */
+  function calendarMonths() {
+    const itemMonths = data.items
+      .map(function (it) { return it.date && isValidIso(it.date) ? monthKeyOf(it.date) : null; })
+      .filter(Boolean)
+      .sort();
+
+    const wed = isValidIso(data.weddingDate) ? monthKeyOf(data.weddingDate) : null;
+    const cur = monthKeyOf(todayIso());
+
+    // 이번 달(또는 가장 이른 약속)부터 예식일까지, 최대 24개월
+    const ends = [wed, itemMonths[itemMonths.length - 1], cur].filter(Boolean).sort();
+    const end = ends[ends.length - 1];
+    const starts = [cur, itemMonths[0]].filter(Boolean).sort();
+
+    let start = starts.length ? starts[0] : addMonths(end, -5);
+    if (start > addMonths(end, -5)) start = addMonths(end, -5); // 최소 6개월 폭
+    if (start > end) start = end;
+
+    const maxEnd = addMonths(start, 23);
+    const rangeEnd = end > maxEnd ? maxEnd : end;
+
+    const out = [];
+    let curKey = start;
+    while (curKey <= rangeEnd && out.length < 24) {
+      out.push(curKey);
+      curKey = addMonths(curKey, 1);
+    }
+    return out;
+  }
+
+  function pickInitialMonth(months) {
+    const cur = monthKeyOf(todayIso());
+    const upcoming = data.items
+      .map(function (it) { return it.date && isValidIso(it.date) ? monthKeyOf(it.date) : null; })
+      .filter(function (k) { return k && k >= cur; })
+      .sort();
+    if (upcoming.length && months.indexOf(upcoming[0]) >= 0) return upcoming[0];
+    if (months.indexOf(cur) >= 0) return cur;
+    const wed = isValidIso(data.weddingDate) ? monthKeyOf(data.weddingDate) : null;
+    if (wed && months.indexOf(wed) >= 0) return wed;
+    return months[months.length - 1];
+  }
+
+  function itemsByDate(items) {
+    const map = {};
+    items.forEach(function (it) {
+      if (it.date && isValidIso(it.date)) {
+        if (!map[it.date]) map[it.date] = [];
+        map[it.date].push(it);
+      }
+    });
+    return map;
+  }
+
+  function firstPickDate(items, monthKey) {
+    const inMonth = items
+      .filter(function (it) { return it.date && monthKeyOf(it.date) === monthKey; })
+      .map(function (it) { return it.date; })
+      .sort();
+    if (!inMonth.length) return null;
+    const today = todayIso();
+    const upcoming = inMonth.filter(function (d) { return d >= today; });
+    return upcoming.length ? upcoming[0] : inMonth[inMonth.length - 1];
+  }
+
+  function renderCalendar(items, container) {
+    if (data.items.length === 0) {
+      container.appendChild(makeEmptyCta({
+        title: "아직 등록된 청모가 없어요",
+        desc: "만날 사람들을 그룹(여러 명)이나 개인으로 묶어 하나씩 추가해 보세요."
+      }));
+    }
+
+    const months = calendarMonths();
+    if (months.indexOf(state.calMonth) < 0) {
+      state.calMonth = pickInitialMonth(months);
+    }
+    const y = Number(state.calMonth.slice(0, 4));
+    const m = Number(state.calMonth.slice(5, 7));
+
+    if (!state.selectedDate || monthKeyOf(state.selectedDate) !== state.calMonth) {
+      state.selectedDate = firstPickDate(items, state.calMonth) || state.calMonth + "-01";
+    }
+
+    const byDate = itemsByDate(items);
+    const weddingIso = isValidIso(data.weddingDate) ? data.weddingDate : null;
+    const today = todayIso();
+
+    const wrap = document.createElement("section");
+    wrap.className = "cal-wrap";
+
+    const navHtml = months.map(function (key, i) {
+      return '<button type="button" class="cal-btn' + (key === state.calMonth ? " active" : "") + '" data-mo="' + key + '">' + monthTabLabel(key, i === 0) + '</button>';
+    }).join("");
+
+    wrap.innerHTML =
+      '<div class="cal-header">' +
+        '<span class="cal-month-title">' + monthTitle(state.calMonth) + '</span>' +
+        '<div class="cal-nav">' + navHtml + '</div>' +
+      '</div>' +
+      '<div class="cal-weekdays">' + WEEKDAYS.map(function (w) { return "<span>" + w + "</span>"; }).join("") + '</div>' +
+      '<div class="cal-grid" id="calGrid"></div>';
+
+    const grid = wrap.querySelector("#calGrid");
+    const firstDay = new Date(y, m - 1, 1).getDay();
+    const lastDate = new Date(y, m, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "cal-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const iso = state.calMonth + "-" + pad2(d);
+      const dow = new Date(y, m - 1, d).getDay();
+      const cell = document.createElement("div");
+      let cls = "cal-cell";
+      if (dow === 0) cls += " sun";
+      if (dow === 6) cls += " sat";
+      if (state.selectedDate === iso) cls += " selected";
+      if (iso === today) cls += " today";
+      if (weddingIso && iso === weddingIso) cls += " wedding-day";
+      cell.className = cls;
+      cell.setAttribute("role", "button");
+      cell.setAttribute("tabindex", "0");
+      cell.setAttribute("aria-label", formatDateFull(iso));
+
+      let html = '<span class="cal-day-num">' + d + "</span>";
+      if (weddingIso && iso === weddingIso) {
+        html += '<span class="cal-event-chip wed-day" style="background:var(--rose-ink);color:var(--surface);">💍 <span class="chip-txt">예식일</span></span>';
+      }
+      const dayItems = byDate[iso] || [];
+      dayItems.slice(0, 2).forEach(function (it) {
+        const chipCls = chipClassOf(it.status);
+        const name = memberNames(it.members)[0] || it.label || "약속";
+        html += '<span class="cal-event-chip ' + chipCls + '"><span class="chip-txt">' + escapeHtml(name) + "</span></span>";
+      });
+      if (dayItems.length > 2) {
+        html += '<span class="cal-event-chip more">+' + (dayItems.length - 2) + "</span>";
+      }
+      if (dayItems.length) {
+        html += '<span class="cal-dots">' + dayItems.slice(0, 4).map(function (it) {
+          return '<i class="cal-dot ' + chipClassOf(it.status) + '"></i>';
+        }).join("") + "</span>";
+      }
+
+      cell.innerHTML = html;
+      cell.addEventListener("click", function () {
+        state.selectedDate = iso;
+        render();
+      });
+      cell.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          state.selectedDate = iso;
+          render();
+        }
+      });
+      grid.appendChild(cell);
+    }
+
+    Array.prototype.forEach.call(wrap.querySelectorAll(".cal-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.calMonth = btn.dataset.mo;
+        state.selectedDate = firstPickDate(items, state.calMonth) || state.calMonth + "-01";
+        render();
+      });
+      if (btn.dataset.mo === state.calMonth) {
+        setTimeout(function () {
+          try { btn.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {}
+        }, 0);
+      }
+    });
+
+    container.appendChild(wrap);
+
+    const detail = document.createElement("div");
+    detail.className = "cal-day-detail";
+
+    const head = document.createElement("div");
+    head.className = "detail-head";
+    const selectedList = byDate[state.selectedDate] || [];
+    head.innerHTML =
+      '<h3>📌 ' + escapeHtml(formatDateFull(state.selectedDate)) + " 약속 (" + selectedList.length + "건)</h3>" +
+      '<button type="button" class="btn-add-sm" id="btnAddOnDate">+ 이 날 약속</button>';
+    head.querySelector("#btnAddOnDate").addEventListener("click", function () {
+      openAdd(state.selectedDate);
+    });
+    detail.appendChild(head);
+
+    if (selectedList.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "이 날짜에는 아직 잡힌 청모가 없어요.";
+      detail.appendChild(empty);
+    } else {
+      const listGrid = document.createElement("div");
+      listGrid.className = "cards-grid";
+      selectedList.forEach(function (it) { listGrid.appendChild(createCard(it)); });
+      detail.appendChild(listGrid);
+    }
+
+    container.appendChild(detail);
+  }
+
+  /* ---------- 목록 ---------- */
+  function toggleInArray(arr, val) {
+    const i = arr.indexOf(val);
+    if (i >= 0) arr.splice(i, 1);
+    else arr.push(val);
+  }
+
+  function toggleStatusFilter(st) {
+    toggleInArray(state.statusFilters, st);
+  }
+
+  function clearFilters() {
+    state.statusFilters = [];
+    state.monthFilters = [];
+    state.mealFilters = [];
+  }
+
+  function activeFilterLabel() {
+    const parts = [];
+    if (state.statusFilters.length) parts.push(state.statusFilters.join(" + "));
+    if (state.monthFilters.length) parts.push(state.monthFilters.join(" + "));
+    if (state.mealFilters.length) parts.push(state.mealFilters.join(" + "));
+    return parts.join(" · ");
+  }
+
+  /* 예정 월 값이 있으면 그 값으로, 없으면 날짜·메모에서 찾기 */
+  function matchesMonth(it, monthLabel) {
+    if (it.month && it.month !== "미정") return it.month === monthLabel;
+    const mm = monthLabel === "2월" ? "02" : "03";
+    if (it.date && it.date.length >= 7) return it.date.slice(5, 7) === mm;
+    return String(it.memo || "").indexOf(monthLabel) >= 0;
+  }
+
+  function matchesMeal(it, mealLabel) {
+    if (it.meal === mealLabel) return true;
+    if ((!it.meal || it.meal === "미정") && String(it.memo || "").indexOf(mealLabel) >= 0) return true;
+    return false;
+  }
+
+  function matchesFilters(it) {
+    if (state.statusFilters.length && state.statusFilters.indexOf(it.status) < 0) return false;
+    if (state.monthFilters.length && !state.monthFilters.some(function (m) { return matchesMonth(it, m); })) return false;
+    if (state.mealFilters.length && !state.mealFilters.some(function (m) { return matchesMeal(it, m); })) return false;
+    return true;
+  }
+
+  function filterForList(items) {
+    const q = state.search.trim().toLowerCase();
+    return items.filter(function (it) {
+      if (!matchesFilters(it)) return false;
+      if (!q) return true;
+      return [it.label, it.members, it.place, it.memo, it.meal].some(function (v) {
+        return String(v || "").toLowerCase().indexOf(q) >= 0;
+      });
+    });
+  }
+
+  function fillListResults(items, container) {
+    const target = container.querySelector("#listResults");
+    const filtered = filterForList(items);
+    target.innerHTML = "";
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = data.items.length === 0 ? "아직 등록된 청모가 없어요. + 새 약속으로 추가해 보세요." : "조건에 맞는 약속이 없어요.";
+      target.appendChild(empty);
+    } else {
+      const grid = document.createElement("div");
+      grid.className = "cards-grid";
+      filtered.forEach(function (it) { grid.appendChild(createCard(it)); });
+      target.appendChild(grid);
+    }
+
+    const count = container.querySelector("#listCount");
+    if (count) {
+      const label = activeFilterLabel();
+      count.textContent = "전체 " + items.length + "팀 · " + (label ? label + " " : "") + filtered.length + "팀 보기";
+    }
+  }
+
+  /* 목록·지역 두 탭이 같이 쓰는 상태 · 월 · 식사 필터 (여러 개 선택) */
+  function isFilterOn(key) {
+    if (key === "전체") return state.statusFilters.length === 0 && state.monthFilters.length === 0 && state.mealFilters.length === 0;
+    if (MONTH_FILTERS.indexOf(key) >= 0) return state.monthFilters.indexOf(key) >= 0;
+    if (MEAL_FILTERS.indexOf(key) >= 0) return state.mealFilters.indexOf(key) >= 0;
+    return state.statusFilters.indexOf(key) >= 0;
+  }
+
+  function applyFilterToggle(key) {
+    if (key === "전체") clearFilters();
+    else if (MONTH_FILTERS.indexOf(key) >= 0) toggleInArray(state.monthFilters, key);
+    else if (MEAL_FILTERS.indexOf(key) >= 0) toggleInArray(state.mealFilters, key);
+    else toggleStatusFilter(key);
+  }
+
+  function buildFilterPills(items, container, refresh) {
+    function syncPillStates() {
+      Array.prototype.forEach.call(container.querySelectorAll(".filter-pill"), function (p) {
+        const on = isFilterOn(p.dataset.filter);
+        p.classList.toggle("active", on);
+        p.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function makeRow(list, topMargin) {
+      const row = document.createElement("div");
+      row.className = "pill-scroll";
+      if (topMargin) row.style.marginTop = topMargin;
+      list.forEach(function (f) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "filter-pill" + (isFilterOn(f) ? " active" : "");
+        b.textContent = f;
+        b.dataset.filter = f;
+        b.setAttribute("aria-pressed", isFilterOn(f) ? "true" : "false");
+        b.addEventListener("click", function () {
+          applyFilterToggle(f);
+          syncPillStates();
+          refresh();
+          renderHero();
+        });
+        row.appendChild(b);
+      });
+      container.appendChild(row);
+    }
+
+    makeRow(["전체", "미연락", "조율중", "확정", "완료"], "");
+    makeRow(["2월", "3월", "점심", "저녁"], "6px");
+
+    const hint = document.createElement("p");
+    hint.className = "filter-hint";
+    hint.textContent = "여러 개 함께 고를 수 있어요";
+    container.appendChild(hint);
+  }
+
+  function renderList(items, container) {
+    const toolbar = document.createElement("div");
+    toolbar.className = "toolbar";
+    toolbar.innerHTML =
+      '<div class="search-box">' +
+        '<span class="search-icon">🔍</span>' +
+        '<input type="search" id="searchInput" placeholder="이름, 장소, 그룹 검색" value="' + escapeHtml(state.search) + '">' +
+      '</div>';
+    container.appendChild(toolbar);
+
+    buildFilterPills(items, container, function () {
+      fillListResults(items, container);
+    });
+
+    const count = document.createElement("p");
+    count.className = "list-count";
+    count.id = "listCount";
+    container.appendChild(count);
+
+    const results = document.createElement("div");
+    results.id = "listResults";
+    container.appendChild(results);
+
+    fillListResults(items, container);
+
+    const input = toolbar.querySelector("#searchInput");
+    input.addEventListener("input", function (e) {
+      state.search = e.target.value;
+      fillListResults(items, container);
+    });
+  }
+
+  /* ---------- 지역별 ---------- */
+  function renderRegion(items, container) {
+    if (data.items.length === 0) {
+      container.appendChild(makeEmptyCta({
+        title: "아직 등록된 청모가 없어요",
+        desc: "장소를 적어 두면 지역별로 묶어서 볼 수 있어요."
+      }));
+      return;
+    }
+
+    const count = document.createElement("p");
+    count.className = "list-count";
+    count.id = "regionCount";
+    const body = document.createElement("div");
+    body.id = "regionBody";
+
+    buildFilterPills(items, container, function () {
+      fillRegion(items, body, count);
+    });
+
+    container.appendChild(count);
+    container.appendChild(body);
+
+    fillRegion(items, body, count);
+  }
+
+  function filterForRegion(items) {
+    return items.filter(matchesFilters);
+  }
+
+  function fillRegion(items, target, countEl) {
+    target.innerHTML = "";
+    const filtered = filterForRegion(items);
+
+    if (countEl) {
+      const label = activeFilterLabel();
+      countEl.textContent = "전체 " + items.length + "팀 · " + (label ? label + " " : "") + filtered.length + "팀 보기";
+    }
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "조건에 맞는 약속이 없어요.";
+      target.appendChild(empty);
+      return;
+    }
+
+    const groups = new Map();
+    filtered.forEach(function (it) {
+      const p = (it.place || "").trim() || "미정";
+      if (!groups.has(p)) groups.set(p, []);
+      groups.get(p).push(it);
+    });
+
+    const keys = Array.from(groups.keys()).sort(function (a, b) {
+      if (a === "미정") return 1;
+      if (b === "미정") return -1;
+      const d = groups.get(b).length - groups.get(a).length;
+      return d !== 0 ? d : a.localeCompare(b, "ko");
+    });
+
+    keys.forEach(function (region) {
+      const list = groups.get(region);
+      const sec = document.createElement("section");
+      sec.className = "region-section";
+      sec.innerHTML =
+        '<div class="region-header">' +
+          '<span class="region-title">📍 ' + escapeHtml(region) + '</span>' +
+          '<span class="region-count">' + list.length + '팀</span>' +
+        '</div>';
+      const grid = document.createElement("div");
+      grid.className = "cards-grid";
+      list.forEach(function (it) { grid.appendChild(createCard(it)); });
+      sec.appendChild(grid);
+      target.appendChild(sec);
+    });
+  }
+
+  /* ---------- 탭 / 전체 렌더 ---------- */
+  function switchTab(tab) {
+    state.tab = tab;
+    render();
+  }
+
+  function render() {
+    if (compactNumberedLabels()) saveData();
+    renderHero();
+
+    Array.prototype.forEach.call(document.querySelectorAll(".nav-tab"), function (b) {
+      const on = b.dataset.tab === state.tab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+
+    main.innerHTML = "";
+    const items = sortedItems(data.items);
+    if (state.tab === "calendar") renderCalendar(items, main);
+    else if (state.tab === "list") renderList(items, main);
+    else renderRegion(items, main);
+  }
+
+  /* ---------- 편집 시트 ---------- */
+  function autoResizeMembers() {
+    const el = document.getElementById("fMembers");
+    if (!el) return;
+    el.style.height = "auto";
+    const h = el.scrollHeight ? Math.min(Math.max(el.scrollHeight + 2, 60), 180) : 60;
+    el.style.height = h + "px";
+  }
+
+  /* 그룹/개인 버튼: 다음 번호를 넣고, 수정 중 원래 종류를 다시 누르면 원래 이름으로 복원 */
+  function setModalKind(kind, updateInput) {
+    state.modalKind = kind === "개인" ? "개인" : "그룹";
+    Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (b) {
+      b.classList.toggle("active", b.dataset.kind === state.modalKind);
+    });
+    if (!updateInput) return;
+    const field = document.getElementById("fLabel");
+    if (state.editingUid) {
+      field.value = state.modalKind === kindOfLabel(state.editingLabel) ? state.editingLabel : nextLabelOf(state.modalKind);
+    } else {
+      field.value = nextLabelOf(state.modalKind);
+    }
+  }
+
+  function setModalStatus(val) {
+    state.modalStatus = STATUS_ORDER.indexOf(val) >= 0 ? val : "미연락";
+    Array.prototype.forEach.call(document.querySelectorAll("#fStatusGroup .seg-btn"), function (b) {
+      b.classList.toggle("active", b.dataset.val === state.modalStatus);
+    });
+  }
+
+  function openEdit(uid) {
+    const item = data.items.filter(function (x) { return x.uid === uid; })[0];
+    if (!item) return;
+
+    state.editingUid = uid;
+    state.editingLabel = item.label || "";
+    document.getElementById("sheetTitle").textContent = (item.label || "약속") + " 수정";
+    document.getElementById("fLabel").value = item.label || "";
+    setModalKind(kindOfLabel(state.editingLabel), false);
+    Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (b) {
+      b.disabled = false;
+    });
+    document.getElementById("fMembers").value = item.members || "";
+    document.getElementById("fDate").value = item.date || "";
+    const mealSelect = document.getElementById("fMeal");
+    mealSelect.value = item.meal || "미정";
+    if (mealSelect.value !== (item.meal || "미정")) mealSelect.value = "미정";
+    const monthSelect = document.getElementById("fMonth");
+    monthSelect.value = item.month || "미정";
+    if (monthSelect.value !== (item.month || "미정")) monthSelect.value = "미정";
+    document.getElementById("fPlace").value = item.place || "";
+    document.getElementById("fMemo").value = item.memo || "";
+    setModalStatus(item.status);
+
+    const delBtn = document.getElementById("btnDelete");
+    delBtn.style.display = "inline-block";
+    delBtn.textContent = "삭제";
+    delBtn.dataset.armed = "0";
+    delBtn.dataset.baseText = "삭제";
+
+    modalBackdrop.classList.add("open");
+    autoResizeMembers();
+  }
+
+  function openAdd(prefillDate) {
+    state.editingUid = null;
+    state.editingLabel = "";
+    document.getElementById("sheetTitle").textContent = "새 청모 약속 추가";
+    Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (b) {
+      b.disabled = false;
+    });
+    setModalKind("그룹", true);
+    document.getElementById("fMembers").value = "";
+    document.getElementById("fDate").value = prefillDate && isValidIso(prefillDate) ? prefillDate : "";
+    document.getElementById("fMeal").value = "미정";
+    document.getElementById("fMonth").value = "미정";
+    document.getElementById("fPlace").value = "";
+    document.getElementById("fMemo").value = "";
+    setModalStatus("미연락");
+
+    document.getElementById("btnDelete").style.display = "none";
+    modalBackdrop.classList.add("open");
+    autoResizeMembers();
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove("open");
+    state.editingUid = null;
+    clearArm(document.getElementById("btnDelete"));
+    document.getElementById("btnDelete").style.display = "none";
+  }
+
+  /* ---------- 설정 시트 ---------- */
+  function openSettings() {
+    document.getElementById("sWeddingDate").value = isValidIso(data.weddingDate) ? data.weddingDate : "";
+    document.getElementById("sMocheong").value = data.mocheong || "";
+    clearArm(document.getElementById("btnLoadSample"));
+    clearArm(document.getElementById("btnClearAll"));
+    settingsBackdrop.classList.add("open");
+  }
+
+  function closeSettings() {
+    settingsBackdrop.classList.remove("open");
+    clearArm(document.getElementById("btnLoadSample"));
+    clearArm(document.getElementById("btnClearAll"));
+  }
+
+  function resetCalendarPosition() {
+    state.calMonth = null;
+    state.selectedDate = null;
+  }
+
+  function loadSampleWithConfirm() {
+    data = sampleData();
+    saveData();
+    resetCalendarPosition();
+    clearFilters();
+    state.search = "";
+    closeSettings();
+    render();
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-tab"), function (btn) {
+    btn.addEventListener("click", function () { switchTab(btn.dataset.tab); });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("#fKindGroup .seg-btn"), function (btn) {
+    btn.addEventListener("click", function () {
+      if (!btn.disabled) setModalKind(btn.dataset.kind, true);
+    });
+  });
+
+  document.getElementById("fMembers").addEventListener("input", autoResizeMembers);
+
+  Array.prototype.forEach.call(document.querySelectorAll("#fStatusGroup .seg-btn"), function (btn) {
+    btn.addEventListener("click", function () { setModalStatus(btn.dataset.val); });
+  });
+
+  document.getElementById("btnOpenAdd").addEventListener("click", function () {
+    openAdd(state.tab === "calendar" ? state.selectedDate : null);
+  });
+
+  document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", function (e) {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  document.getElementById("ddayBadge").addEventListener("click", openSettings);
+  document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
+  document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
+  settingsBackdrop.addEventListener("click", function (e) {
+    if (e.target === settingsBackdrop) closeSettings();
+  });
+
+  document.getElementById("mocheongBar").addEventListener("click", function () {
+    openSettings();
+    const field = document.getElementById("sMocheong");
+    if (field) {
+      field.focus();
+      try { field.select(); } catch (err) { /* 무시 */ }
+    }
+  });
+
+  document.getElementById("btnSave").addEventListener("click", function () {
+    const label = document.getElementById("fLabel").value.trim();
+    const members = document.getElementById("fMembers").value.trim();
+    const status = state.modalStatus;
+    const dateVal = document.getElementById("fDate").value;
+    const meal = document.getElementById("fMeal").value;
+    const month = document.getElementById("fMonth").value;
+    const place = document.getElementById("fPlace").value.trim();
+    const memo = document.getElementById("fMemo").value.trim();
+
+    const payload = {
+      label: label,
+      members: members,
+      status: status,
+      date: isValidIso(dateVal) ? dateVal : "",
+      month: month || "미정",
+      meal: meal || "미정",
+      place: place || "미정",
+      memo: memo
+    };
+
+    if (state.editingUid) {
+      const item = data.items.filter(function (x) { return x.uid === state.editingUid; })[0];
+      if (item) {
+        item.label = payload.label || item.label || "약속";
+        item.members = payload.members;
+        item.status = payload.status;
+        item.date = payload.date;
+        item.month = payload.month;
+        item.meal = payload.meal;
+        item.place = payload.place;
+        item.memo = payload.memo;
+      }
+    } else {
+      payload.uid = newUid();
+      payload.label = payload.label || "약속";
+      data.items.push(payload);
+    }
+    data.isSample = false;
+
+    if (payload.date) {
+      state.calMonth = monthKeyOf(payload.date);
+      state.selectedDate = payload.date;
+    }
+
+    /* 종류를 바꿨거나 지운 이름이 있으면 그룹·개인 번호를 1부터 다시 정리 */
+    compactNumberedLabels();
+    saveData();
+    closeModal();
+    render();
+  });
+
+  document.getElementById("btnDelete").addEventListener("click", function () {
+    const btn = this;
+    armConfirm(btn, "정말 삭제할까요?", function () {
+      if (state.editingUid) {
+        data.items = data.items.filter(function (x) { return x.uid !== state.editingUid; });
+        compactNumberedLabels();
+        saveData();
+      }
+      closeModal();
+      render();
+    });
+  });
+
+  document.getElementById("btnSaveSettings").addEventListener("click", function () {
+    const wd = document.getElementById("sWeddingDate").value;
+    data.weddingDate = isValidIso(wd) ? wd : "";
+    data.mocheong = document.getElementById("sMocheong").value.trim();
+    saveData();
+    resetCalendarPosition();
+    closeSettings();
+    render();
+  });
+
+  document.getElementById("btnLoadSample").addEventListener("click", function () {
+    armConfirm(this, "샘플로 바꿀까요? (지금 일정 사라짐)", loadSampleWithConfirm);
+  });
+
+  document.getElementById("btnClearAll").addEventListener("click", function () {
+    armConfirm(this, "정말 전부 지울까요?", function () {
+      data = emptyData("");
+      saveData();
+      resetCalendarPosition();
+      clearFilters();
+      state.search = "";
+      closeSettings();
+      render();
+    });
+  });
+
+  document.getElementById("btnStartMine").addEventListener("click", function () {
+    data = emptyData(data.weddingDate && !data.isSample ? data.weddingDate : "");
+    saveData();
+    resetCalendarPosition();
+    render();
+    openSettings();
+  });
+
+  document.getElementById("btnKeepSample").addEventListener("click", function () {
+    data.hintDismissed = true;
+    saveData();
+    render();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (modalBackdrop.classList.contains("open")) closeModal();
+    else if (settingsBackdrop.classList.contains("open")) closeSettings();
+  });
+
+  /* ---------- 시작 ---------- */
+  render();
+})();
+</script>
+</body>
+</html>
