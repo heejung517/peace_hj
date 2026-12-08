@@ -1426,8 +1426,18 @@ html, body { -webkit-text-size-adjust: 100%; }
         <label class="form-label" for="fMonth">예정 월</label>
         <select class="form-select" id="fMonth">
           <option value="미정">미정</option>
+          <option value="1월">1월</option>
           <option value="2월">2월</option>
           <option value="3월">3월</option>
+          <option value="4월">4월</option>
+          <option value="5월">5월</option>
+          <option value="6월">6월</option>
+          <option value="7월">7월</option>
+          <option value="8월">8월</option>
+          <option value="9월">9월</option>
+          <option value="10월">10월</option>
+          <option value="11월">11월</option>
+          <option value="12월">12월</option>
         </select>
       </div>
       <div class="form-group">
@@ -1449,7 +1459,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     <div class="form-group">
       <label class="form-label" for="fMemo">메모</label>
       <textarea class="form-textarea" id="fMemo" rows="3" placeholder="시간대, 참고사항 등"></textarea>
-      <p class="field-hint">날짜를 비워 두면 '날짜 미정'으로 저장돼요. 예정 월은 2·3월 필터에 쓰여요.</p>
+      <p class="field-hint">날짜를 비워 두면 '날짜 미정'으로 저장돼요. 예정 월은 목록의 월 필터에 쓰여요.</p>
     </div>
 
     <div class="sheet-actions" id="sheetActions">
@@ -1507,7 +1517,7 @@ html, body { -webkit-text-size-adjust: 100%; }
       <ol class="howto">
         <li>만날 사람들을 <strong>그룹</strong>(여러 명)이나 <strong>개인</strong>으로 묶어 <strong>+ 새 약속</strong>으로 추가해요.</li>
         <li>카드의 상태 뱃지를 누르면 <strong>미연락 → 조율중 → 확정 → 완료</strong> 순서로 바뀌어요.</li>
-        <li>목록에서는 <strong>상태</strong>뿐 아니라 <strong>2월·3월</strong>, <strong>점심·저녁</strong>으로도 여러 개씩 골려 볼 수 있어요.</li>
+        <li>목록에서는 <strong>상태</strong>뿐 아니라 <strong>월</strong>(일정에 있는 달마다 자동), <strong>점심·저녁</strong>으로도 여러 개씩 골려 볼 수 있어요.</li>
         <li>달력에서 날짜를 누르면 그날 약속이 보이고, <strong>이 날 약속 추가</strong>로 바로 넣을 수 있어요.</li>
         <li>아이폰은 <strong>공유 → 홈 화면에 추가</strong>를 하면 앱처럼 열 수 있어요.</li>
       </ol>
@@ -1541,8 +1551,8 @@ html, body { -webkit-text-size-adjust: 100%; }
   const SAMPLE_WEDDING_DATE = "2027-04-17"; // 가상의 예식일 (실제 예식일과 무관)
 
   const STATUS_ORDER = ["미연락", "조율중", "확정", "완료"];
-  const MONTH_FILTERS = ["2월", "3월"];
   const MEAL_FILTERS = ["점심", "저녁"];
+  const MONTH_RE = /^(\d{1,2})월$/;
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
   /* ---------- 저장소 (localStorage, 실패 시 인메모리) ---------- */
@@ -2237,10 +2247,36 @@ html, body { -webkit-text-size-adjust: 100%; }
 
   /* 예정 월 값이 있으면 그 값으로, 없으면 날짜·메모에서 찾기 */
   function matchesMonth(it, monthLabel) {
-    if (it.month && it.month !== "미정") return it.month === monthLabel;
-    const mm = monthLabel === "2월" ? "02" : "03";
-    if (it.date && it.date.length >= 7) return it.date.slice(5, 7) === mm;
-    return String(it.memo || "").indexOf(monthLabel) >= 0;
+    const target = Number(String(monthLabel).replace("월", ""));
+    if (!target) return false;
+    if (it.month && MONTH_RE.test(it.month)) return Number(it.month.replace("월", "")) === target;
+    if (it.date && it.date.length >= 7) return Number(it.date.slice(5, 7)) === target;
+    return String(it.memo || "").indexOf(target + "월") >= 0;
+  }
+
+  /* 일정에 실제로 있는 월만 1월→12월 순서로 필터로 보여 줍니다 (4월 일정을 넣으면 4월 필터가 생김) */
+  function monthOfItem(it) {
+    const fromMonth = it.month && MONTH_RE.test(it.month) ? Number(MONTH_RE.exec(it.month)[1]) : 0;
+    if (fromMonth >= 1 && fromMonth <= 12) return fromMonth;
+    if (it.date && it.date.length >= 7) {
+      const m = Number(it.date.slice(5, 7));
+      if (m >= 1 && m <= 12) return m;
+    }
+    const inMemo = String(it.memo || "").match(/(\d{1,2})월/);
+    if (inMemo) {
+      const m = Number(inMemo[1]);
+      if (m >= 1 && m <= 12) return m;
+    }
+    return 0;
+  }
+
+  function getMonthFilters(items) {
+    const seen = {};
+    items.forEach(function (it) {
+      const m = monthOfItem(it);
+      if (m) seen[m] = true;
+    });
+    return Object.keys(seen).map(Number).sort(function (a, b) { return a - b; }).map(function (m) { return m + "월"; });
   }
 
   function matchesMeal(it, mealLabel) {
@@ -2294,14 +2330,14 @@ html, body { -webkit-text-size-adjust: 100%; }
   /* 목록·지역 두 탭이 같이 쓰는 상태 · 월 · 식사 필터 (여러 개 선택) */
   function isFilterOn(key) {
     if (key === "전체") return state.statusFilters.length === 0 && state.monthFilters.length === 0 && state.mealFilters.length === 0;
-    if (MONTH_FILTERS.indexOf(key) >= 0) return state.monthFilters.indexOf(key) >= 0;
+    if (MONTH_RE.test(key)) return state.monthFilters.indexOf(key) >= 0;
     if (MEAL_FILTERS.indexOf(key) >= 0) return state.mealFilters.indexOf(key) >= 0;
     return state.statusFilters.indexOf(key) >= 0;
   }
 
   function applyFilterToggle(key) {
     if (key === "전체") clearFilters();
-    else if (MONTH_FILTERS.indexOf(key) >= 0) toggleInArray(state.monthFilters, key);
+    else if (MONTH_RE.test(key)) toggleInArray(state.monthFilters, key);
     else if (MEAL_FILTERS.indexOf(key) >= 0) toggleInArray(state.mealFilters, key);
     else toggleStatusFilter(key);
   }
@@ -2338,7 +2374,12 @@ html, body { -webkit-text-size-adjust: 100%; }
     }
 
     makeRow(["전체", "미연락", "조율중", "확정", "완료"], "");
-    makeRow(["2월", "3월", "점심", "저녁"], "6px");
+
+    /* 일정에 실제로 있는 월만 필터로 (2월·3월·4월 …). 없는 월이 걸려 있으면 풀어 줌 */
+    const months = getMonthFilters(items);
+    state.monthFilters = state.monthFilters.filter(function (m) { return months.indexOf(m) >= 0; });
+    if (months.length) makeRow(months.concat(MEAL_FILTERS), "6px");
+    else makeRow(MEAL_FILTERS, "6px");
 
     const hint = document.createElement("p");
     hint.className = "filter-hint";
