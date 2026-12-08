@@ -1139,6 +1139,16 @@ html, body { -webkit-text-size-adjust: 100%; }
   text-align: center;
   word-break: keep-all;
 }
+.foot-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.settings-btns a.btn-secondary {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
 
 .form-input, .form-textarea, .form-select,
 .search-box input {
@@ -1350,7 +1360,8 @@ html, body { -webkit-text-size-adjust: 100%; }
 
   <p class="footnote">
     일정은 이 브라우저(내 폰)에만 저장되고 서버로 전송되지 않아요.<br>
-    브라우저 기록을 지우거나 다른 기기로 열면 새로 시작돼요. · 예시 데이터는 실제 인물과 무관합니다.
+    브라우저 기록을 지우거나 다른 기기로 열면 새로 시작돼요. · 예시 데이터는 실제 인물과 무관합니다.<br>
+    <a class="foot-link" href="cheongmo-planner-pickle.html" download="청모일정관리_피클미니앱.html">📥 피클 미니앱용 HTML 파일 받기</a>
   </p>
 </div>
 
@@ -1394,10 +1405,19 @@ html, body { -webkit-text-size-adjust: 100%; }
       </div>
     </div>
 
+    <div class="form-group">
+      <label class="form-label" for="fDate">날짜</label>
+      <input type="date" class="form-input" id="fDate">
+    </div>
+
     <div class="form-row">
       <div class="form-group">
-        <label class="form-label" for="fDate">날짜</label>
-        <input type="date" class="form-input" id="fDate">
+        <label class="form-label" for="fMonth">예정 월</label>
+        <select class="form-select" id="fMonth">
+          <option value="미정">미정</option>
+          <option value="2월">2월</option>
+          <option value="3월">3월</option>
+        </select>
       </div>
       <div class="form-group">
         <label class="form-label" for="fMeal">식사</label>
@@ -1418,7 +1438,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     <div class="form-group">
       <label class="form-label" for="fMemo">메모</label>
       <textarea class="form-textarea" id="fMemo" rows="3" placeholder="시간대, 참고사항 등"></textarea>
-      <p class="field-hint">날짜를 비워 두면 '날짜 미정'으로 저장돼요.</p>
+      <p class="field-hint">날짜를 비워 두면 '날짜 미정'으로 저장돼요. 예정 월은 2·3월 필터에 쓰여요.</p>
     </div>
 
     <div class="sheet-actions" id="sheetActions">
@@ -1462,10 +1482,19 @@ html, body { -webkit-text-size-adjust: 100%; }
     </div>
 
     <div class="settings-section">
+      <h3>피클(Pickle)로 쓰기</h3>
+      <p class="field-hint">피클을 쓰신다면 이 페이지 대신 내 계정에 <strong>미니앱</strong>으로 넣어 쓸 수 있어요. 아래 파일을 내려받아 내 피클 채팅방에 첨부하고 &ldquo;이 파일로 내 청모 일정 관리 미니앱 만들어 줘&rdquo;라고 보내면, 제 데이터와 섞이지 않는 내 미니앱으로 만들어져요.</p>
+      <div class="settings-btns">
+        <a class="btn-secondary" href="cheongmo-planner-pickle.html" download="청모일정관리_피클미니앱.html">📥 피클 미니앱용 HTML 받기</a>
+      </div>
+    </div>
+
+    <div class="settings-section">
       <h3>이렇게 써요</h3>
       <ol class="howto">
         <li>만날 사람들을 <strong>그룹</strong>(여러 명)이나 <strong>개인</strong>으로 묶어 <strong>+ 새 약속</strong>으로 추가해요.</li>
         <li>카드의 상태 뱃지를 누르면 <strong>미연락 → 조율중 → 확정 → 완료</strong> 순서로 바뀌어요.</li>
+        <li>목록에서는 <strong>상태</strong>뿐 아니라 <strong>2월·3월</strong>, <strong>점심·저녁</strong>으로도 여러 개씩 골려 볼 수 있어요.</li>
         <li>달력에서 날짜를 누르면 그날 약속이 보이고, <strong>이 날 약속 추가</strong>로 바로 넣을 수 있어요.</li>
         <li>아이폰은 <strong>공유 → 홈 화면에 추가</strong>를 하면 앱처럼 열 수 있어요.</li>
       </ol>
@@ -1479,24 +1508,28 @@ html, body { -webkit-text-size-adjust: 100%; }
 
   /* ---------- 상수 ---------- */
   const STORE_KEY = "cheongmo_planner_v1";
-  /* 샘플은 오늘을 기준으로 만들어 늘 '요즘'처럼 보이게 합니다 (실제 인물·실제 예식일과 무관) */
+  /* 샘플은 가상의 예식일(2027-04-17)과 2·3월 청모로만 구성합니다 (실제 인물·실제 일정과 무관) */
   const SAMPLE_SPEC = [
-    { label: "그룹1", members: "김하늘, 이서윤, 박도연", status: "완료", dow: 6, weeks: -2, meal: "점심", place: "강남", memo: "지난 토요일 점심" },
-    { label: "그룹2", members: "최민서, 정우진, 한지호, 오세림", status: "완료", dow: 6, weeks: -1, meal: "저녁", place: "양재", memo: "지난 토요일 저녁" },
-    { label: "개인2", members: "신도경", status: "미연락", dow: 2, weeks: 0, meal: "저녁", place: "강남", memo: "평일 저녁" },
-    { label: "개인1", members: "양세빈", status: "확정", dow: 3, weeks: 0, meal: "점심", place: "여의도", memo: "평일 점심" },
-    { label: "그룹4", members: "강예린, 문태호, 배수민, 임하준", status: "조율중", dow: 4, weeks: 0, meal: "저녁", place: "수원", memo: "평일 저녁, 2주 중으로" },
-    { label: "그룹3", members: "서지안, 유하람, 남기태", status: "확정", dow: 6, weeks: 0, meal: "점심", place: "판교", memo: "주말 점심" },
-    { label: "그룹5", members: "윤소라, 장민규", status: "조율중", dow: 6, weeks: 1, meal: "점심", place: "사당", memo: "주말 점심" },
-    { label: "그룹6", members: "김재훈, 이도현, 박세영, 조은결, 권나영", status: "확정", dow: 6, weeks: 2, meal: "저녁", place: "강남", memo: "주말 저녁" },
-    { label: "그룹7", members: "홍지수, 신유찬", status: "미연락", dow: null, weeks: 0, meal: "점심", place: "대전", memo: "주말, KTX" },
-    { label: "그룹8", members: "변하늘", status: "미연락", dow: null, weeks: 0, meal: "미정", place: "부산", memo: "주말, 날짜 조율 필요" },
-    { label: "개인3", members: "임세아", status: "조율중", dow: null, weeks: 0, meal: "점심", place: "판교", memo: "주말" },
-    { label: "개인4", members: "최유진", status: "확정", dow: null, weeks: 0, meal: "저녁", place: "대전", memo: "주말" }
+    { label: "그룹1", members: "김하늘, 이서윤, 박도연", status: "완료", date: "2027-02-06", month: "2월", meal: "점심", place: "강남", memo: "토요일 점심" },
+    { label: "그룹2", members: "최민서, 정우진, 한지호, 오세림", status: "완료", date: "2027-02-07", month: "2월", meal: "저녁", place: "양재", memo: "일요일 저녁" },
+    { label: "개인2", members: "신도경", status: "미연락", date: "2027-02-10", month: "2월", meal: "저녁", place: "강남", memo: "평일 저녁" },
+    { label: "개인1", members: "양세빈", status: "확정", date: "2027-02-11", month: "2월", meal: "점심", place: "여의도", memo: "평일 점심" },
+    { label: "그룹4", members: "강예린, 문태호, 배수민, 임하준", status: "조율중", date: "2027-02-13", month: "2월", meal: "저녁", place: "수원", memo: "토요일 저녁, 2주 중으로" },
+    { label: "그룹3", members: "서지안, 유하람, 남기태", status: "확정", date: "2027-02-14", month: "2월", meal: "점심", place: "판교", memo: "일요일 점심" },
+    { label: "그룹5", members: "윤소라, 장민규", status: "조율중", date: "2027-02-20", month: "2월", meal: "점심", place: "사당", memo: "토요일 점심" },
+    { label: "그룹6", members: "김재훈, 이도현, 박세영, 조은결, 권나영", status: "확정", date: "2027-02-21", month: "2월", meal: "저녁", place: "강남", memo: "일요일 저녁" },
+    { label: "개인4", members: "최유진", status: "확정", date: "2027-03-13", month: "3월", meal: "저녁", place: "대전", memo: "토요일 저녁, KTX" },
+    { label: "그룹9", members: "오하린, 배준서, 문가온", status: "미연락", date: "2027-03-20", month: "3월", meal: "점심", place: "강남", memo: "토요일 점심" },
+    { label: "개인5", members: "한서준", status: "미연락", date: "2027-03-27", month: "3월", meal: "저녁", place: "수원", memo: "토요일 저녁" },
+    { label: "그룹7", members: "홍지수, 신유찬", status: "미연락", date: "", month: "3월", meal: "점심", place: "대전", memo: "주말, KTX" },
+    { label: "개인3", members: "임세아", status: "조율중", date: "", month: "3월", meal: "점심", place: "판교", memo: "주말" },
+    { label: "그룹8", members: "변하늘", status: "미연락", date: "", month: "미정", meal: "미정", place: "부산", memo: "주말, 날짜 조율 필요" }
   ];
-  const SAMPLE_WEDDING_OFFSET = 168; // 오늘로부터 24주 뒤
+  const SAMPLE_WEDDING_DATE = "2027-04-17"; // 가상의 예식일 (실제 예식일과 무관)
 
   const STATUS_ORDER = ["미연락", "조율중", "확정", "완료"];
+  const MONTH_FILTERS = ["2월", "3월"];
+  const MEAL_FILTERS = ["점심", "저녁"];
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
   /* ---------- 저장소 (localStorage, 실패 시 인메모리) ---------- */
@@ -1528,6 +1561,7 @@ html, body { -webkit-text-size-adjust: 100%; }
         members: it.members,
         status: it.status,
         date: it.date,
+        month: it.month,
         meal: it.meal,
         place: it.place,
         memo: it.memo
@@ -1549,32 +1583,11 @@ html, body { -webkit-text-size-adjust: 100%; }
       members: typeof raw.members === "string" ? raw.members : "",
       status: STATUS_ORDER.indexOf(raw.status) >= 0 ? raw.status : "미연락",
       date: typeof raw.date === "string" ? raw.date : "",
+      month: typeof raw.month === "string" && raw.month ? raw.month : "미정",
       meal: typeof raw.meal === "string" && raw.meal ? raw.meal : "미정",
       place: typeof raw.place === "string" ? raw.place : "",
       memo: typeof raw.memo === "string" ? raw.memo : ""
     };
-  }
-
-  function isoOfDate(d) {
-    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-  }
-
-  function isoFromToday(offset) {
-    const d = new Date();
-    d.setHours(12, 0, 0, 0);
-    d.setDate(d.getDate() + offset);
-    return isoOfDate(d);
-  }
-
-  // dow: 0=일 … 6=토, weeks: 0=이번 주(오늘 제외) 다음 해당 요일, 음수=과거
-  function sampleDate(dow, weeks) {
-    const d = new Date();
-    d.setHours(12, 0, 0, 0);
-    let diff = (dow - d.getDay() + 7) % 7;
-    if (diff === 0) diff = 7;
-    diff += weeks * 7;
-    d.setDate(d.getDate() + diff);
-    return isoOfDate(d);
   }
 
   function sampleData() {
@@ -1584,7 +1597,8 @@ html, body { -webkit-text-size-adjust: 100%; }
         label: s.label,
         members: s.members,
         status: s.status,
-        date: s.dow === null ? "" : sampleDate(s.dow, s.weeks),
+        date: s.date || "",
+        month: s.month || "미정",
         meal: s.meal,
         place: s.place,
         memo: s.memo
@@ -1592,7 +1606,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     });
     return {
       version: 1,
-      weddingDate: isoFromToday(SAMPLE_WEDDING_OFFSET),
+      weddingDate: SAMPLE_WEDDING_DATE,
       mocheong: "이모, 삼촌, 직장 동기 2명",
       isSample: true,
       hintDismissed: false,
@@ -1815,6 +1829,8 @@ html, body { -webkit-text-size-adjust: 100%; }
   const state = {
     tab: "calendar",
     statusFilters: [],
+    monthFilters: [],
+    mealFilters: [],
     search: "",
     calMonth: null,
     selectedDate: null,
@@ -1934,6 +1950,7 @@ html, body { -webkit-text-size-adjust: 100%; }
         '<span class="meta-tag' + (item.date ? " has-date" : "") + '">📅 ' + escapeHtml(dateLabel) + '</span>' +
         '<span class="meta-tag">📍 ' + escapeHtml(item.place || "미정") + '</span>' +
         '<span class="meta-tag">🍽️ ' + escapeHtml(item.meal || "미정") + '</span>' +
+        (item.month && item.month !== "미정" ? '<span class="meta-tag">🗓️ ' + escapeHtml(item.month) + '</span>' : '') +
       '</div>' +
       (item.memo ? '<div class="card-memo">' + escapeHtml(item.memo) + '</div>' : "");
 
@@ -1942,8 +1959,7 @@ html, body { -webkit-text-size-adjust: 100%; }
       const idx = STATUS_ORDER.indexOf(item.status);
       item.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
       const found = data.items.filter(function (x) { return x.uid === item.uid; })[0];
-      if (found) found.status = item.status;
-      saveData();
+      if (found) found.status = item.status;      saveData();
       render();
     });
 
@@ -2182,26 +2198,55 @@ html, body { -webkit-text-size-adjust: 100%; }
   }
 
   /* ---------- 목록 ---------- */
+  function toggleInArray(arr, val) {
+    const i = arr.indexOf(val);
+    if (i >= 0) arr.splice(i, 1);
+    else arr.push(val);
+  }
+
   function toggleStatusFilter(st) {
-    const i = state.statusFilters.indexOf(st);
-    if (i >= 0) state.statusFilters.splice(i, 1);
-    else state.statusFilters.push(st);
+    toggleInArray(state.statusFilters, st);
   }
 
   function clearFilters() {
     state.statusFilters = [];
+    state.monthFilters = [];
+    state.mealFilters = [];
   }
 
   function activeFilterLabel() {
     const parts = [];
     if (state.statusFilters.length) parts.push(state.statusFilters.join(" + "));
+    if (state.monthFilters.length) parts.push(state.monthFilters.join(" + "));
+    if (state.mealFilters.length) parts.push(state.mealFilters.join(" + "));
     return parts.join(" · ");
+  }
+
+  /* 예정 월 값이 있으면 그 값으로, 없으면 날짜·메모에서 찾기 */
+  function matchesMonth(it, monthLabel) {
+    if (it.month && it.month !== "미정") return it.month === monthLabel;
+    const mm = monthLabel === "2월" ? "02" : "03";
+    if (it.date && it.date.length >= 7) return it.date.slice(5, 7) === mm;
+    return String(it.memo || "").indexOf(monthLabel) >= 0;
+  }
+
+  function matchesMeal(it, mealLabel) {
+    if (it.meal === mealLabel) return true;
+    if ((!it.meal || it.meal === "미정") && String(it.memo || "").indexOf(mealLabel) >= 0) return true;
+    return false;
+  }
+
+  function matchesFilters(it) {
+    if (state.statusFilters.length && state.statusFilters.indexOf(it.status) < 0) return false;
+    if (state.monthFilters.length && !state.monthFilters.some(function (m) { return matchesMonth(it, m); })) return false;
+    if (state.mealFilters.length && !state.mealFilters.some(function (m) { return matchesMeal(it, m); })) return false;
+    return true;
   }
 
   function filterForList(items) {
     const q = state.search.trim().toLowerCase();
     return items.filter(function (it) {
-      if (state.statusFilters.length && state.statusFilters.indexOf(it.status) < 0) return false;
+      if (!matchesFilters(it)) return false;
       if (!q) return true;
       return [it.label, it.members, it.place, it.memo, it.meal].some(function (v) {
         return String(v || "").toLowerCase().indexOf(q) >= 0;
@@ -2233,40 +2278,54 @@ html, body { -webkit-text-size-adjust: 100%; }
     }
   }
 
-  /* 목록·지역 두 탭이 같이 쓰는 상태 필터 (여러 개 선택) */
+  /* 목록·지역 두 탭이 같이 쓰는 상태 · 월 · 식사 필터 (여러 개 선택) */
   function isFilterOn(key) {
-    if (key === "전체") return state.statusFilters.length === 0;
+    if (key === "전체") return state.statusFilters.length === 0 && state.monthFilters.length === 0 && state.mealFilters.length === 0;
+    if (MONTH_FILTERS.indexOf(key) >= 0) return state.monthFilters.indexOf(key) >= 0;
+    if (MEAL_FILTERS.indexOf(key) >= 0) return state.mealFilters.indexOf(key) >= 0;
     return state.statusFilters.indexOf(key) >= 0;
   }
 
   function applyFilterToggle(key) {
     if (key === "전체") clearFilters();
+    else if (MONTH_FILTERS.indexOf(key) >= 0) toggleInArray(state.monthFilters, key);
+    else if (MEAL_FILTERS.indexOf(key) >= 0) toggleInArray(state.mealFilters, key);
     else toggleStatusFilter(key);
   }
 
   function buildFilterPills(items, container, refresh) {
-    const pills = document.createElement("div");
-    pills.className = "pill-scroll";
-    ["전체", "미연락", "조율중", "확정", "완료"].forEach(function (f) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "filter-pill" + (isFilterOn(f) ? " active" : "");
-      b.textContent = f;
-      b.dataset.filter = f;
-      b.setAttribute("aria-pressed", isFilterOn(f) ? "true" : "false");
-      b.addEventListener("click", function () {
-        applyFilterToggle(f);
-        Array.prototype.forEach.call(pills.querySelectorAll(".filter-pill"), function (p) {
-          const on = isFilterOn(p.dataset.filter);
-          p.classList.toggle("active", on);
-          p.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        refresh();
-        renderHero();
+    function syncPillStates() {
+      Array.prototype.forEach.call(container.querySelectorAll(".filter-pill"), function (p) {
+        const on = isFilterOn(p.dataset.filter);
+        p.classList.toggle("active", on);
+        p.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      pills.appendChild(b);
-    });
-    container.appendChild(pills);
+    }
+
+    function makeRow(list, topMargin) {
+      const row = document.createElement("div");
+      row.className = "pill-scroll";
+      if (topMargin) row.style.marginTop = topMargin;
+      list.forEach(function (f) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "filter-pill" + (isFilterOn(f) ? " active" : "");
+        b.textContent = f;
+        b.dataset.filter = f;
+        b.setAttribute("aria-pressed", isFilterOn(f) ? "true" : "false");
+        b.addEventListener("click", function () {
+          applyFilterToggle(f);
+          syncPillStates();
+          refresh();
+          renderHero();
+        });
+        row.appendChild(b);
+      });
+      container.appendChild(row);
+    }
+
+    makeRow(["전체", "미연락", "조율중", "확정", "완료"], "");
+    makeRow(["2월", "3월", "점심", "저녁"], "6px");
 
     const hint = document.createElement("p");
     hint.className = "filter-hint";
@@ -2333,10 +2392,7 @@ html, body { -webkit-text-size-adjust: 100%; }
   }
 
   function filterForRegion(items) {
-    return items.filter(function (it) {
-      if (state.statusFilters.length && state.statusFilters.indexOf(it.status) < 0) return false;
-      return true;
-    });
+    return items.filter(matchesFilters);
   }
 
   function fillRegion(items, target, countEl) {
@@ -2458,6 +2514,9 @@ html, body { -webkit-text-size-adjust: 100%; }
     const mealSelect = document.getElementById("fMeal");
     mealSelect.value = item.meal || "미정";
     if (mealSelect.value !== (item.meal || "미정")) mealSelect.value = "미정";
+    const monthSelect = document.getElementById("fMonth");
+    monthSelect.value = item.month || "미정";
+    if (monthSelect.value !== (item.month || "미정")) monthSelect.value = "미정";
     document.getElementById("fPlace").value = item.place || "";
     document.getElementById("fMemo").value = item.memo || "";
     setModalStatus(item.status);
@@ -2483,6 +2542,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     document.getElementById("fMembers").value = "";
     document.getElementById("fDate").value = prefillDate && isValidIso(prefillDate) ? prefillDate : "";
     document.getElementById("fMeal").value = "미정";
+    document.getElementById("fMonth").value = "미정";
     document.getElementById("fPlace").value = "";
     document.getElementById("fMemo").value = "";
     setModalStatus("미연락");
@@ -2577,6 +2637,7 @@ html, body { -webkit-text-size-adjust: 100%; }
     const status = state.modalStatus;
     const dateVal = document.getElementById("fDate").value;
     const meal = document.getElementById("fMeal").value;
+    const month = document.getElementById("fMonth").value;
     const place = document.getElementById("fPlace").value.trim();
     const memo = document.getElementById("fMemo").value.trim();
 
@@ -2585,6 +2646,7 @@ html, body { -webkit-text-size-adjust: 100%; }
       members: members,
       status: status,
       date: isValidIso(dateVal) ? dateVal : "",
+      month: month || "미정",
       meal: meal || "미정",
       place: place || "미정",
       memo: memo
@@ -2597,6 +2659,7 @@ html, body { -webkit-text-size-adjust: 100%; }
         item.members = payload.members;
         item.status = payload.status;
         item.date = payload.date;
+        item.month = payload.month;
         item.meal = payload.meal;
         item.place = payload.place;
         item.memo = payload.memo;
