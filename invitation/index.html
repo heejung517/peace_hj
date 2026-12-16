@@ -536,8 +536,9 @@ section{position:relative;}
 }
 .tabs button.active{color:var(--ink);}
 .tab-ind{
-  position:absolute;bottom:-1px;left:0;height:1px;background:var(--dark);
-  transition:transform .45s cubic-bezier(.33,.75,.2,1), width .45s cubic-bezier(.33,.75,.2,1);
+  position:absolute;bottom:-1px;left:0;width:33.3333%;height:1px;background:var(--dark);
+  transform:translateX(0);
+  transition:transform .45s cubic-bezier(.33,.75,.2,1);
 }
 .panels{position:relative;margin-top:2.4rem;min-height:172px;}
 .panel{
@@ -1499,23 +1500,13 @@ section{position:relative;}
     var tabBtns = tabs.querySelectorAll('button');
     var ind = document.getElementById('tabInd');
     var panels = document.querySelectorAll('#panels .panel');
-    function placeInd(btn){
-      ind.style.width = btn.offsetWidth + 'px';
-      ind.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
-    }
     function pickTab(n){
       Array.prototype.forEach.call(tabBtns, function(b, k){ b.classList.toggle('active', k === n); });
       Array.prototype.forEach.call(panels, function(p, k){ p.classList.toggle('active', k === n); });
-      placeInd(tabBtns[n]);
+      if (ind) ind.style.transform = 'translateX(' + (n * 100) + '%)';
     }
     Array.prototype.forEach.call(tabBtns, function(b, k){
       b.addEventListener('click', function(){ pickTab(k); });
-    });
-    window.addEventListener('load', function(){ placeInd(tabBtns[0]); });
-    setTimeout(function(){ placeInd(tabBtns[0]); }, 60);
-    window.addEventListener('resize', function(){
-      var act = tabs.querySelector('button.active');
-      if (act) placeInd(act);
     });
   }
 
