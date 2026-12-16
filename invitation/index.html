@@ -993,6 +993,7 @@ section{position:relative;}
   transition:opacity .75s ease;
 }
 .opening.done{opacity:0;pointer-events:none;}
+.opening.resetting .op-flap,.opening.resetting .op-body,.opening.resetting .op-letter{transition:none !important;}
 .opening.open .op-hint{animation:none;opacity:0;transition:opacity .35s ease;}
 .opening .op-hint{
   position:absolute;left:0;right:0;bottom:4%;
@@ -1849,15 +1850,21 @@ body.ovf{overflow:hidden;}
   function playOpening(fast){
     if (!openingEl) return;
     clearTimeout(opT1); clearTimeout(opT2);
-    openingEl.classList.remove('done');
+    /* reset child layers to the closed state without the rewind animation */
+    openingEl.classList.add('resetting');
+    openingEl.classList.add('done');
     openingEl.classList.remove('open');
-    document.body.classList.add('ovf');
     void openingEl.offsetWidth;
+    openingEl.classList.remove('done');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ openingEl.classList.remove('resetting'); });
+    });
+    document.body.classList.add('ovf');
     if (reduce) { openingEl.classList.add('open'); opFinish(400); return; }
     opT1 = setTimeout(function(){
       openingEl.classList.add('open');
       opFinish(2650);
-    }, 640);
+    }, 760);
   }
   if (openingEl) {
     openingEl.addEventListener('click', function(){
