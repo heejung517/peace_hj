@@ -132,89 +132,101 @@ section{position:relative;}
   *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
 }
 
-/* ── 1. cover ─────────────────────────────── */
+/* ── 1. cover — white letter card with baroque crown ─────── */
 .cover{
+  position:relative;
   min-height:100vh;
   min-height:100svh;
-  background:#14120F url(assets/cover.jpg) center 42%/cover no-repeat;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  align-items:center;
-  padding:18vh 1.6rem 3.4rem;
-  color:#fff;
+  background:#14120F url(assets/cover.jpg) center 38%/cover no-repeat;
+  padding:74px 0 0;
   isolation:isolate;
 }
 .cover::before{
   content:"";
   position:absolute;inset:0;z-index:-1;
-  background:
-    linear-gradient(180deg, rgba(10,9,7,.60) 0%, rgba(10,9,7,.18) 28%, rgba(10,9,7,.46) 56%, rgba(10,9,7,.90) 100%);
+  background:linear-gradient(180deg, rgba(10,9,7,.66) 0%, rgba(12,10,8,.60) 40%, rgba(14,12,9,.78) 100%);
 }
-.cover::after{
-  content:"";
-  position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.06), transparent 62%);
+.letter{
+  position:relative;
+  min-height:calc(100svh - 74px);
+  display:flex;
+  flex-direction:column;
+  background:var(--ivory) url(assets/paper.png) repeat;
+  border-radius:50% 50% 0 0 / 22px 22px 0 0;
+  padding:112px 1.55rem 2.1rem;
+  box-shadow:0 -12px 38px rgba(0,0,0,.30);
 }
-.cover-top{text-align:center;}
+.crown{
+  position:absolute;left:50%;top:-56px;
+  width:108%;transform:translateX(-50%) scaleY(.86);
+  transform-origin:bottom center;
+  pointer-events:none;z-index:3;
+}
+.crown img{display:block;width:100%;height:auto;}
 .cover-script{
+  position:relative;z-index:2;
   font-family:var(--script);
-  font-size:2.35rem;
-  line-height:1.4;
-  color:#fff;
-  margin:0;
-  text-shadow:0 2px 26px rgba(0,0,0,.35);
+  font-size:2.15rem;
+  line-height:1.45;
+  color:var(--ink);
+  margin:0 0 .8rem;
+  text-align:center;
   opacity:0;
-  animation:coverIn 2.6s cubic-bezier(.2,.7,.2,1) .25s forwards;
+  animation:coverIn 2.4s cubic-bezier(.2,.7,.2,1) .3s forwards;
 }
 @keyframes coverIn{
-  0%{opacity:0;transform:translateY(14px);letter-spacing:.12em;}
-  100%{opacity:1;transform:none;letter-spacing:.012em;}
+  0%{opacity:0;transform:translateY(12px);letter-spacing:.10em;}
+  100%{opacity:1;transform:none;letter-spacing:.01em;}
 }
-.cover-bottom{text-align:center;width:100%;}
+.cover-photo{
+  position:relative;
+  flex:1 1 auto;
+  min-height:206px;
+  margin:0 -1.55rem;
+  background:url(assets/cover.jpg) center 46%/cover no-repeat;
+  filter:grayscale(1) contrast(1.03) brightness(1.06);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 19%,#000 74%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 19%,#000 74%,transparent 100%);
+}
+.cover-bottom{position:relative;z-index:2;text-align:center;padding-top:1rem;}
+.cover-names{
+  font-family:var(--script);
+  font-size:1.85rem;
+  line-height:1.35;
+  color:var(--ink);
+  margin:0 0 1.5rem;
+}
+.cover-names .star{
+  font-family:var(--serif);font-style:normal;font-size:.85rem;
+  color:var(--sand-deep);padding:0 .18em;vertical-align:middle;
+}
 .cover-bottom .l1{
-  font-family:var(--sans);
-  font-weight:300;
-  font-size:.62rem;
-  letter-spacing:.38em;
-  text-indent:.38em;
-  margin:0 0 .55rem;
-  color:#fff;
+  font-family:var(--sans);font-weight:300;
+  font-size:.6rem;letter-spacing:.38em;text-indent:.38em;
+  margin:0 0 .5rem;color:var(--ink);
 }
 .cover-bottom .l2{
-  font-family:var(--sans);
-  font-weight:200;
-  font-size:.53rem;
-  letter-spacing:.34em;
-  text-indent:.34em;
-  margin:0 0 2.1rem;
-  color:rgba(255,255,255,.72);
+  font-family:var(--sans);font-weight:200;
+  font-size:.5rem;letter-spacing:.34em;text-indent:.34em;
+  margin:0 0 1.5rem;color:var(--ink3);
 }
 .cover-date{
-  font-family:var(--serif);
-  font-weight:300;
-  font-size:1.02rem;
-  letter-spacing:.28em;
-  text-indent:.28em;
-  margin:0 0 .5rem;
-  color:#fff;
+  font-family:var(--serif);font-weight:300;
+  font-size:1rem;letter-spacing:.28em;text-indent:.28em;
+  margin:0 0 .45rem;color:var(--ink);
 }
 .cover-day{
-  font-family:var(--sans);
-  font-weight:200;
-  font-size:.56rem;
-  letter-spacing:.34em;
-  text-indent:.34em;
-  color:rgba(255,255,255,.68);
-  margin:0;
+  font-family:var(--sans);font-weight:200;
+  font-size:.54rem;letter-spacing:.34em;text-indent:.34em;
+  color:var(--ink3);margin:0;
 }
-.cover-line{width:1px;height:34px;background:rgba(255,255,255,.34);margin:0 auto 1.7rem;}
+.cover-line{width:1px;height:26px;background:var(--line2);margin:0 auto 1.35rem;}
 .scroll-hint{
-  margin-top:2.6rem;
-  display:flex;flex-direction:column;align-items:center;gap:.5rem;
-  font-family:var(--sans);font-size:.48rem;letter-spacing:.3em;color:rgba(255,255,255,.55);
+  margin-top:1.9rem;
+  display:flex;flex-direction:column;align-items:center;gap:.45rem;
+  font-family:var(--sans);font-size:.46rem;letter-spacing:.3em;color:var(--ink3);
 }
-.scroll-hint i{display:block;width:1px;height:22px;background:linear-gradient(180deg,rgba(255,255,255,.5),transparent);animation:hint 2.4s ease-in-out infinite;}
+.scroll-hint i{display:block;width:1px;height:20px;background:linear-gradient(180deg,var(--line2),transparent);animation:hint 2.4s ease-in-out infinite;}
 @keyframes hint{0%,100%{opacity:.25;transform:translateY(-3px);}50%{opacity:.9;transform:translateY(3px);}}
 
 /* ── 2. dear you ──────────────────────────── */
@@ -241,6 +253,11 @@ section{position:relative;}
 .parents .row .nm{font-size:.86rem;letter-spacing:.12em;color:var(--ink);}
 .dots{color:var(--ink3);letter-spacing:.02em;}
 .amp{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--sand-deep);}
+.lace-rule{
+  width:108px;height:20px;margin:1.7rem auto .6rem;
+  background:url(assets/lace-strip.svg) center center/108px 20px no-repeat;
+  opacity:.95;
+}
 .signoff{
   font-family:var(--script);
   font-size:1.5rem;
@@ -275,15 +292,25 @@ section{position:relative;}
 .portrait{
   position:relative;
   aspect-ratio:3/4;
-  border:1px solid var(--line);
-  background:
-    radial-gradient(circle at 50% 34%, #FBF9F4 0%, #F1ECE2 48%, #E6DFD2 100%);
+  background:transparent;
+  isolation:isolate;
+}
+.portrait .ph-fill{
+  position:absolute;inset:5.2% 7%;
+  background:radial-gradient(circle at 50% 34%, #FBF9F4 0%, #F1ECE2 48%, #E6DFD2 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;
   overflow:hidden;
 }
-.portrait::after{
-  content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.75);pointer-events:none;
+.portrait .ph-fill img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 }
+.portrait::after{
+  content:"";position:absolute;inset:-2.4%;z-index:2;
+  background:url(assets/lace-frame.svg) center center/100% 100% no-repeat;
+  pointer-events:none;
+}
+.person:first-child .portrait{transform:rotate(-1.1deg);}
+.person:last-child .portrait{transform:rotate(1.3deg);}
 .portrait .initial{
   font-family:var(--serif);
   font-style:italic;
@@ -684,10 +711,20 @@ section{position:relative;}
 
 /* ── 11. love notes ───────────────────────── */
 .notes{background:var(--ivory);padding:5.2rem 1.9rem 4.8rem;text-align:center;}
-.envelope{
+.envelope-wrap{
   position:relative;
   width:236px;height:156px;
-  margin:2.2rem auto 0;
+  margin:2.4rem auto 0;
+}
+.envelope-wrap::after{
+  content:"";position:absolute;inset:-6.5%;z-index:6;
+  background:url(assets/lace-frame-wide.svg) center center/100% 100% no-repeat;
+  pointer-events:none;
+}
+.envelope{
+  position:relative;
+  width:100%;height:100%;
+  margin:0;
   background:#EAE5DC;
   perspective:900px;
   cursor:pointer;
@@ -708,7 +745,7 @@ section{position:relative;}
 }
 .envelope .front{
   position:absolute;inset:0;z-index:3;
-  background:linear-gradient(158deg,#F3EFE8 0%,#EBE5DB 52%,#E5DED3 100%);
+  background:url(assets/paper.png) repeat, linear-gradient(158deg,#F3EFE8 0%,#EBE5DB 52%,#E5DED3 100%);
   clip-path:polygon(0 0, 50% 47%, 100% 0, 100% 100%, 0 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   padding-bottom:1.15rem;
@@ -729,7 +766,7 @@ section{position:relative;}
 }
 .envelope .flap{
   position:absolute;left:0;right:0;top:0;height:47%;
-  background:linear-gradient(175deg,#E8E2D7 0%,#F1EDE6 70%,#EAE4DA 100%);
+  background:url(assets/paper.png) repeat, linear-gradient(175deg,#E8E2D7 0%,#F1EDE6 70%,#EAE4DA 100%);
   transform-origin:top center;
   transition:transform .9s cubic-bezier(.55,.06,.3,1);
   z-index:4;
@@ -740,11 +777,17 @@ section{position:relative;}
 .envelope.open .letter{transform:translateY(-11px);}
 .envelope .seal{
   position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
-  width:25px;height:25px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#CDBA9E,#A28E70);
+  width:27px;height:27px;
+  border-radius:48% 52% 50% 50% / 52% 48% 52% 48%;
+  background:radial-gradient(circle at 34% 28%,#D3C0A3 0%,#B49B78 45%,#96805F 100%);
   z-index:5;
-  box-shadow:0 2px 6px rgba(80,60,30,.22);
+  box-shadow:0 2px 7px rgba(80,60,30,.26), inset 0 0 0 2px rgba(255,255,255,.14);
+  display:grid;place-items:center;
   transition:opacity .5s ease,transform .5s ease;
+}
+.envelope .seal span{
+  font-family:var(--serif);font-size:.5rem;letter-spacing:.02em;
+  color:rgba(255,252,246,.82);text-shadow:0 1px 1px rgba(80,60,30,.35);
 }
 .envelope.open .seal{opacity:0;transform:translate(-50%,-50%) scale(.5);}
 .envelope-cap{
@@ -928,23 +971,160 @@ section{position:relative;}
 /* film modal */
 .film-frame{position:relative;width:100%;aspect-ratio:16/9;background:#141210;display:grid;place-items:center;margin-bottom:1.2rem;}
 .film-frame .ff-note{font-family:var(--sans);font-weight:200;font-size:.6rem;letter-spacing:.14em;color:rgba(255,255,255,.55);}
+
+/* ── paper texture ─────────────────────────────── */
+.dear,.story,.moments,.location,.notes,.eyes,.love,.footer,.guest{
+  background-color:var(--ivory);
+  background-image:url(assets/paper.png);
+  background-repeat:repeat;
+}
+.two,.cal,.guests,.grat{
+  background-color:#FEFDFA;
+  background-image:url(assets/paper.png);
+  background-repeat:repeat;
+}
+
+/* ── opening: lace letter envelope ───────────── */
+.opening{
+  position:fixed;inset:0;z-index:200;
+  overflow:hidden;
+  background:#FCFAF4 url(assets/paper.png) repeat;
+  perspective:1500px;
+  transition:opacity .75s ease;
+}
+.opening.done{opacity:0;pointer-events:none;}
+.opening.open .op-hint{opacity:0;transition:opacity .4s ease;}
+.opening .op-hint{
+  position:absolute;left:0;right:0;bottom:4%;
+  text-align:center;z-index:6;
+  font-family:var(--sans);font-size:.5rem;letter-spacing:.32em;text-indent:.32em;
+  color:#B7AE9D;
+  animation:hint 2.6s ease-in-out infinite;
+}
+.op-letter{
+  position:absolute;left:6.5%;right:6.5%;top:15%;height:74%;
+  background:#FFFDF9 url(assets/paper.png) repeat;
+  border-radius:3px;
+  box-shadow:0 16px 42px rgba(80,66,44,.16);
+  transform:translateY(10%) scale(.98);
+  transition:transform 1.35s cubic-bezier(.3,.7,.2,1) .5s;
+  overflow:hidden;z-index:1;
+  display:flex;flex-direction:column;align-items:center;
+  padding:108px 0 0;
+}
+.op-letter .op-crown{position:absolute;left:50%;top:-30px;width:101%;transform:translateX(-50%);}
+.op-letter .op-t1{
+  position:relative;text-align:center;
+  font-family:var(--script);font-size:1.5rem;color:var(--ink);margin:0 0 .4rem;
+}
+.op-letter .op-photo{
+  width:100%;flex:1 1 auto;min-height:150px;
+  background:url(assets/cover.jpg) center 46%/cover no-repeat;
+  filter:grayscale(1) contrast(1.03) brightness(1.06);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 70%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 70%,transparent 100%);
+}
+.op-letter .op-n2{
+  font-family:var(--script);font-size:1.45rem;color:var(--ink);
+  margin:.5rem 0 1.4rem;text-align:center;
+}
+.op-letter .op-n2 i{font-family:var(--serif);font-style:normal;font-size:.7rem;color:var(--sand-deep);padding:0 .2em;vertical-align:middle;}
+.opening.open .op-letter{transform:translateY(-7%) scale(1.015);}
+.op-flap{
+  position:absolute;left:0;right:0;top:0;height:47%;
+  z-index:3;
+  transform-origin:top center;
+  transition:transform 1.15s cubic-bezier(.55,.05,.3,1), opacity .55s ease 1.02s;
+  background:#FCFAF4 url(assets/paper.png) repeat;
+  border-radius:0 0 50% 50% / 0 0 26px 26px;
+  box-shadow:0 12px 30px rgba(92,76,52,.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 1.5rem 46px;
+}
+.opening.open .op-flap{transform:rotateX(-170deg);opacity:0;}
+.op-flap .op-k{
+  font-family:var(--sans);font-weight:300;font-size:.55rem;letter-spacing:.36em;text-indent:.36em;
+  color:var(--ink3);margin:0 0 1.15rem;
+}
+.op-flap .op-names{font-family:var(--script);font-size:1.8rem;color:var(--ink);margin:0 0 1rem;line-height:1.3;}
+.op-flap .op-names i{font-family:var(--serif);font-style:normal;font-size:.8rem;color:var(--sand-deep);padding:0 .22em;vertical-align:middle;}
+.op-flap .op-date{font-family:var(--serif);font-size:.6rem;letter-spacing:.3em;text-indent:.3em;color:var(--ink3);margin:0;}
+.op-flap .op-trim{
+  position:absolute;left:50%;bottom:0;width:116%;
+  transform:translate(-50%,46%) scaleY(-1);
+  pointer-events:none;
+}
+.op-flap .op-trim img{display:block;width:100%;height:auto;}
+.op-body{
+  position:absolute;left:0;right:0;bottom:0;height:56%;z-index:2;
+  background:#FBF8F2 url(assets/paper.png) repeat;
+  box-shadow:0 -6px 20px rgba(92,76,52,.08);
+  transition:transform 1.2s cubic-bezier(.4,.05,.25,1) .28s;
+}
+.opening.open .op-body{transform:translateY(100%);}
+.op-fold{
+  position:absolute;bottom:0;width:1px;height:90%;
+  background:linear-gradient(0deg,#E6DFD1 20%,#EAE3D5 100%);
+  transform-origin:bottom center;opacity:.9;
+}
+.op-fold.l{left:0;transform:rotate(27deg);}
+.op-fold.r{right:0;transform:rotate(-27deg);}
+.op-sign{
+  position:absolute;left:0;right:0;bottom:17%;text-align:center;
+  font-family:var(--script);font-size:1.28rem;color:var(--ink);margin:0;
+}
+.replay{
+  display:inline-flex;align-items:center;gap:.35rem;
+  margin-top:1rem;
+  font-family:var(--sans);font-weight:200;font-size:.54rem;letter-spacing:.16em;
+  color:#B9B1A2;border-bottom:1px solid #E7E1D4;padding-bottom:2px;
+}
+.replay:hover{color:var(--ink3);}
+body.ovf{overflow:hidden;}
 </style>
 </head>
 <body>
+<noscript><style>.opening{display:none !important;}</style></noscript>
+
+<!-- OPENING: LACE LETTER ENVELOPE -->
+<div class="opening" id="opening" role="button" tabindex="0" aria-label="편지 봉투 열기">
+  <div class="op-letter" aria-hidden="true">
+    <div class="op-crown"><img src="assets/crown.webp" alt=""></div>
+    <p class="op-t1">Our forever begins</p>
+    <div class="op-photo"></div>
+    <p class="op-n2">Geonho <i>✳</i> Heejeong</p>
+  </div>
+  <div class="op-body" aria-hidden="true">
+    <span class="op-fold l"></span>
+    <span class="op-fold r"></span>
+    <p class="op-sign">With love, always</p>
+  </div>
+  <div class="op-flap">
+    <p class="op-k">A LETTER FOR YOU</p>
+    <p class="op-names">Geonho <i>✳</i> Heejeong</p>
+    <p class="op-date">APRIL 24, 2027</p>
+    <div class="op-trim" aria-hidden="true"><img src="assets/crown.webp" alt=""></div>
+  </div>
+  <p class="op-hint">TAP TO OPEN</p>
+</div>
+
 <div class="app" id="app">
 
 <!-- 1. COVER -->
 <section class="cover" id="cover">
-  <div class="cover-top">
+  <div class="letter">
+    <div class="crown" aria-hidden="true"><img src="assets/crown.webp" alt=""></div>
     <p class="cover-script">Our forever begins</p>
-  </div>
-  <div class="cover-bottom">
-    <p class="l1">WE ARE GETTING MARRIED</p>
-    <p class="l2">JOIN US IN CELEBRATION</p>
-    <div class="cover-line"></div>
-    <p class="cover-date">APRIL 24, 2027</p>
-    <p class="cover-day">SATURDAY</p>
-    <div class="scroll-hint"><span>SCROLL</span><i></i></div>
+    <div class="cover-photo" role="img" aria-label="웨딩 사진"></div>
+    <div class="cover-bottom">
+      <p class="cover-names">Geonho <span class="star">✳</span> Heejeong</p>
+      <p class="l1">WE ARE GETTING MARRIED</p>
+      <p class="l2">JOIN US IN CELEBRATION</p>
+      <div class="cover-line"></div>
+      <p class="cover-date">APRIL 24, 2027</p>
+      <p class="cover-day">SATURDAY</p>
+      <div class="scroll-hint"><span>SCROLL</span><i></i></div>
+    </div>
   </div>
 </section>
 
@@ -977,6 +1157,7 @@ section{position:relative;}
         <span class="who">의 딸</span><span class="nm">도희정</span>
       </div>
     </div>
+    <div class="lace-rule" aria-hidden="true"></div>
     <p class="signoff">With love, always</p>
     <button class="text-btn" data-modal="contact">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 6.5C4 5.1 5.1 4 6.5 4h1.9c.7 0 1.3.4 1.5 1.1l.8 2.4c.2.6 0 1.2-.5 1.5l-1.4.9a11 11 0 0 0 5.3 5.3l.9-1.4c.3-.5.9-.7 1.5-.5l2.4.8c.7.2 1.1.8 1.1 1.5v1.9c0 1.4-1.1 2.5-2.5 2.5C10.5 20 4 13.5 4 6.5Z"/></svg>
@@ -995,8 +1176,10 @@ section{position:relative;}
     <div class="person reveal d1">
       <p class="role">Groom</p>
       <div class="portrait">
-        <span class="initial">G</span>
-        <span class="ph">PHOTO</span>
+        <div class="ph-fill">
+          <span class="initial">G</span>
+          <span class="ph">PHOTO</span>
+        </div>
       </div>
       <p class="nm">김건호</p>
       <p class="rel">○○○ · ○○○의 아들</p>
@@ -1004,8 +1187,10 @@ section{position:relative;}
     <div class="person reveal d2">
       <p class="role">Bride</p>
       <div class="portrait">
-        <span class="initial">H</span>
-        <span class="ph">PHOTO</span>
+        <div class="ph-fill">
+          <span class="initial">H</span>
+          <span class="ph">PHOTO</span>
+        </div>
       </div>
       <p class="nm">도희정</p>
       <p class="rel">○○○ · ○○○의 딸</p>
@@ -1241,7 +1426,8 @@ section{position:relative;}
     <p class="eyebrow">축하의 말</p>
     <h2 class="script-title">Love notes</h2>
   </div>
-  <div class="envelope reveal d1" id="envelope" role="button" tabindex="0" aria-label="축하 편지 열기">
+  <div class="envelope-wrap reveal d1">
+  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="축하 편지 열기">
     <div class="back"></div>
     <div class="letter"></div>
     <div class="front">
@@ -1249,7 +1435,8 @@ section{position:relative;}
       <p class="e2">TO. US, FROM YOU</p>
     </div>
     <div class="flap"></div>
-    <div class="seal"></div>
+    <div class="seal"><span>G·H</span></div>
+  </div>
   </div>
   <p class="envelope-cap reveal d1">봉투를 눌러 축하 편지를 남겨주세요</p>
 
@@ -1309,6 +1496,10 @@ section{position:relative;}
 <div class="footer">
   <p class="fmark">GEONHO &amp; HEEJEONG</p>
   <span class="credit">PREVIEW · 시안 v1 — 문구·사진·계좌는 확정 후 반영됩니다</span>
+  <div><button class="replay" id="replayOpening">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    오프닝 다시 보기
+  </button></div>
 </div>
 </div>
 
@@ -1642,6 +1833,50 @@ section{position:relative;}
         copyText(shareUrl).then(function(){ toast('링크를 복사했어요 · 카카오톡에 붙여넣어 주세요'); })
           .catch(function(){ toast('복사하지 못했어요'); });
       }
+    });
+  }
+
+  /* ---------- opening envelope ---------- */
+  var openingEl = document.getElementById('opening');
+  var opT1 = null, opT2 = null;
+  function opFinish(delay){
+    clearTimeout(opT2);
+    opT2 = setTimeout(function(){
+      if (openingEl) openingEl.classList.add('done');
+      document.body.classList.remove('ovf');
+    }, delay);
+  }
+  function playOpening(fast){
+    if (!openingEl) return;
+    clearTimeout(opT1); clearTimeout(opT2);
+    openingEl.classList.remove('done');
+    openingEl.classList.remove('open');
+    document.body.classList.add('ovf');
+    void openingEl.offsetWidth;
+    if (reduce) { openingEl.classList.add('open'); opFinish(400); return; }
+    opT1 = setTimeout(function(){
+      openingEl.classList.add('open');
+      opFinish(2350);
+    }, 640);
+  }
+  if (openingEl) {
+    openingEl.addEventListener('click', function(){
+      if (!openingEl.classList.contains('open')) {
+        clearTimeout(opT1);
+        openingEl.classList.add('open');
+        opFinish(1100);
+      }
+    });
+    openingEl.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openingEl.click(); }
+    });
+    setTimeout(function(){ playOpening(false); }, reduce ? 0 : 420);
+  }
+  var replayBtn = document.getElementById('replayOpening');
+  if (replayBtn) {
+    replayBtn.addEventListener('click', function(){
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      setTimeout(function(){ playOpening(false); }, 120);
     });
   }
 
