@@ -79,7 +79,7 @@ section{position:relative;}
 .kr-lead{font-size:13px;line-height:1.95;color:var(--body);margin:0;font-weight:300;}
 .muted{color:var(--mut);}
 .hair{height:1px;background:var(--line);border:0;margin:0;}
-.star{display:inline-block;width:.31em;height:.31em;vertical-align:.10em;margin:0 .34em;color:currentColor;}
+.star{display:inline-block;width:.28em;height:.28em;vertical-align:.10em;margin:0 .36em;color:currentColor;}
 .star svg{display:block;width:100%;height:100%;}
 
 /* ── 0. opening letter ─────────────────────── */
@@ -95,7 +95,7 @@ section{position:relative;}
 .opening.resetting{transition:none;}
 .op-inner{position:absolute;inset:0;}
 .op-k{
-  position:absolute;left:0;right:0;top:24.2%;
+  position:absolute;left:0;right:0;top:24.2%;z-index:5;
   text-align:center;margin:0;
   font-family:var(--ser);font-size:9px;font-weight:400;
   letter-spacing:.42em;text-indent:.42em;
@@ -103,18 +103,18 @@ section{position:relative;}
   transition:opacity .5s ease;
 }
 .op-names{
-  position:absolute;left:0;right:0;top:27.0%;
+  position:absolute;left:0;right:0;top:27.0%;z-index:5;
   text-align:center;margin:0;
-  font-family:var(--script);font-size:40px;line-height:1.2;
-  color:#221F1B;
+  font-family:var(--script);font-size:37px;line-height:1.2;letter-spacing:.02em;
+  color:#1F1C18;
   transition:opacity .5s ease;
 }
 .op-date{
-  position:absolute;left:0;right:0;top:35.8%;
+  position:absolute;left:0;right:0;top:35.8%;z-index:5;
   text-align:center;margin:0;
-  font-family:var(--ser);font-style:normal;font-weight:400;
-  font-size:10.6px;letter-spacing:.30em;text-indent:.30em;
-  color:#3E3A34;
+  font-family:var(--ser);font-style:normal;font-weight:500;
+  font-size:10.8px;letter-spacing:.26em;text-indent:.26em;
+  color:#2F2C27;
   transition:opacity .5s ease;
 }
 .op-flap{
@@ -126,10 +126,10 @@ section{position:relative;}
 .op-flap img{width:100%;height:auto;display:block;}
 .opening.open .op-flap{transform:translateY(-46%) scale(.97);opacity:0;}
 .opening.open .op-k,.opening.open .op-names,.opening.open .op-date{opacity:0;}
-.op-sign{
-  position:absolute;left:0;right:0;top:74.4%;
+  .op-sign{
+  position:absolute;left:0;right:0;top:78.2%;
   text-align:center;margin:0;
-  font-family:var(--script);font-size:33px;line-height:1;
+  font-family:var(--script);font-size:28px;line-height:1;
   color:#2A2620;
   transition:opacity .45s ease;
 }
@@ -164,9 +164,9 @@ section{position:relative;}
 }
 .cv-crest img{width:100%;height:auto;display:block;}
 .cv-script{
-  position:absolute;left:0;right:0;top:168px;z-index:4;
+  position:absolute;left:0;right:0;top:172px;z-index:4;
   text-align:center;margin:0;
-  font-family:var(--script);font-size:36px;line-height:1.1;
+  font-family:var(--script);font-size:32px;line-height:1.1;
   color:#1E1C19;
 }
 .cv-foot{
@@ -176,7 +176,7 @@ section{position:relative;}
   text-align:center;
 }
 .cv-names{
-  font-family:var(--script);font-size:31px;line-height:1.2;
+  font-family:var(--script);font-size:29px;line-height:1.2;
   color:var(--ink);margin:0 0 26px;
 }
 .cv-caps{margin:0 0 34px;}
@@ -198,7 +198,7 @@ section{position:relative;}
 
 /* ── 2. dear ───────────────────────────────── */
 .dear{padding:64px 27px 12px;text-align:center;}
-.dear-names{font-family:var(--script);font-size:29px;line-height:1.2;color:var(--ink);margin:0 0 30px;}
+.dear-names{font-family:var(--script);font-size:27px;line-height:1.2;color:var(--ink);margin:0 0 30px;}
 .dear .caps + .caps{margin-top:9px;}
 .dear-meta{margin:0 0 54px;}
 .dear-date{
@@ -209,7 +209,7 @@ section{position:relative;}
   font-family:var(--ser);font-style:italic;font-size:11.4px;letter-spacing:.16em;text-indent:.16em;
   color:#3D3A36;margin:8px 0 0;
 }
-.dear-title{font-family:var(--script);font-size:40px;line-height:1.1;color:var(--ink);margin:0 0 34px;}
+.dear-title{font-family:var(--script);font-size:36px;line-height:1.1;color:var(--ink);margin:0 0 32px;}
 .butterfly{width:34px;height:25px;margin:0 auto 38px;color:#C4BEB2;}
 .butterfly svg{width:100%;height:100%;display:block;}
 .dear-copy p{font-size:12.9px;line-height:2.02;margin:0 0 26px;color:var(--body);}
@@ -218,7 +218,7 @@ section{position:relative;}
 .parents .row{display:flex;align-items:baseline;justify-content:center;gap:.36em;font-size:12.9px;color:#3E3B37;}
 .parents .row .who{color:#3E3B37;}
 .parents .row .nm{color:var(--ink);font-weight:400;margin-left:.4em;letter-spacing:.04em;}
-.dear-sign{font-family:var(--script);font-size:33px;line-height:1;color:var(--ink);margin:46px 0 0;}
+.dear-sign{font-family:var(--script);font-size:29px;line-height:1;color:var(--ink);margin:44px 0 0;}
 .icon-link{
   display:inline-flex;flex-direction:column;align-items:center;gap:9px;
   margin-top:28px;font-size:13px;color:#2C2A27;
@@ -566,8 +566,8 @@ section{position:relative;}
     <p class="op-sign">With love, always</p>
     <div class="op-folds">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <line x1="50" y1="57.6" x2="0" y2="100" stroke="#B9B3A8" stroke-width=".10" opacity=".18"/>
-        <line x1="50" y1="57.6" x2="100" y2="100" stroke="#B9B3A8" stroke-width=".10" opacity=".18"/>
+        <line x1="50" y1="57.6" x2="0" y2="100" stroke="#B9B3A8" stroke-width=".10" opacity=".13"/>
+        <line x1="50" y1="57.6" x2="100" y2="100" stroke="#B9B3A8" stroke-width=".10" opacity=".13"/>
       </svg>
     </div>
   </div>
