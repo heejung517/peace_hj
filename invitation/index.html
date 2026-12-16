@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://heejung517.github.io/peace_hj/invitation/assets/cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+KR:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400&family=Noto+Serif+KR:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#F3F3F3;
@@ -26,6 +26,7 @@
   --line:#DDDBD6;
   --script:'Mrs Saint Delafield', cursive;
   --ser:'Cormorant Garamond', 'Noto Serif KR', serif;
+  --sans:'Inter', 'Pretendard', -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --kr:'Noto Serif KR', serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -87,7 +88,7 @@ section{position:relative;}
 .opening{
   position:fixed;inset:0;z-index:90;
   margin:0 auto;max-width:430px;
-  background:#D9D5D2 url(assets/paper_tile.png) center/192px auto repeat;
+  background:#D9D5D2;
   overflow:hidden;
   transition:transform 1.15s cubic-bezier(.62,.02,.24,1), opacity .9s ease .25s;
   cursor:pointer;
@@ -111,12 +112,18 @@ section{position:relative;}
   transition:opacity .5s ease;
 }
 .op-date{
-  position:absolute;left:0;right:0;top:35.8%;z-index:5;
+  position:absolute;left:0;right:0;top:36.1%;z-index:5;
   text-align:center;margin:0;
-  font-family:var(--ser);font-style:normal;font-weight:500;
-  font-size:10.8px;letter-spacing:.26em;text-indent:.26em;
+  font-family:var(--ser);font-style:normal;font-weight:400;
+  font-size:9.8px;letter-spacing:.3em;text-indent:.3em;
+  text-transform:uppercase;
   color:#2F2C27;
   transition:opacity .5s ease;
+}
+.op-grain{
+  position:absolute;inset:0;z-index:7;pointer-events:none;
+  background:url(assets/grain.png) repeat;background-size:170px 170px;
+  mix-blend-mode:overlay;opacity:.62;
 }
 .op-flap{
   position:absolute;left:0;top:36.9%;width:100%;
@@ -154,24 +161,20 @@ section{position:relative;}
 }
 .cv-shade{position:absolute;inset:0;background:rgba(24,22,20,.16);}
 .cv-top{
-  position:absolute;left:0;right:0;top:196px;height:170px;z-index:2;
-  background:radial-gradient(150% 165px at 50% -4px, #F3F3F3 0%, #F3F3F3 52%, rgba(243,243,243,.75) 78%, rgba(243,243,243,0) 96%);
-  pointer-events:none;
-}
-.cv-top{
-  position:absolute;left:0;right:0;top:186px;height:126px;z-index:2;pointer-events:none;
-  background:radial-gradient(125% 120px at 50% -18px, #F3F3F3 0%, #F3F3F3 58%, rgba(243,243,243,.85) 80%, rgba(243,243,243,0) 100%);
+  position:absolute;left:0;right:0;top:0;height:196px;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(86% 150px at 50% -34px, rgba(243,243,243,.55) 0%, rgba(243,243,243,.30) 62%, rgba(243,243,243,0) 100%);
 }
 .cv-crest{
-  position:absolute;left:50%;top:58px;width:99.5%;
+  position:absolute;left:50%;top:-12px;width:101%;
   transform:translateX(-50%);
   pointer-events:none;z-index:3;
 }
 .cv-crest img{width:100%;height:auto;display:block;}
 .cv-script{
-  position:absolute;left:0;right:0;top:172px;z-index:4;
+  position:absolute;left:0;right:0;top:104px;z-index:4;
   text-align:center;margin:0;
-  font-family:var(--script);font-size:32px;line-height:1.1;
+  font-family:var(--script);font-size:30px;line-height:1.1;
   color:#1E1C19;
 }
 .cv-foot{
@@ -240,11 +243,12 @@ section{position:relative;}
 .doily{position:relative;width:100%;aspect-ratio:1/1;}
 .doily .lace{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
 .doily .win{
-  position:absolute;inset:8%;z-index:1;overflow:hidden;
+  position:absolute;inset:5.6%;z-index:1;overflow:hidden;
   background:#E7E3DC;
   display:flex;align-items:center;justify-content:center;
 }
 .doily .win img{width:100%;height:100%;object-fit:cover;}
+.doily .lace{filter:drop-shadow(0 1px 1.4px rgba(118,108,92,.20));}
 .ph-holder{display:flex;flex-direction:column;align-items:center;gap:6px;}
 .ph-holder b{font-family:var(--ser);font-weight:300;font-size:22px;color:#B7B0A4;letter-spacing:.1em;}
 .ph-holder i{font-family:var(--ser);font-style:normal;font-size:6.6px;letter-spacing:.34em;color:#C2BBB0;}
@@ -277,19 +281,19 @@ section{position:relative;}
   display:grid;grid-template-columns:repeat(7,1fr);
   width:212px;margin:32px auto 0;padding-bottom:11px;
   border-bottom:1px solid #E3E1DC;
-  font-family:var(--ser);font-size:9px;letter-spacing:.14em;color:#4F4C47;
+  font-family:var(--sans);font-weight:400;font-size:9px;letter-spacing:.16em;text-indent:.16em;color:#4F4C47;
 }
 .cal-grid{
   display:grid;grid-template-columns:repeat(7,1fr);
   width:212px;margin:14px auto 0;
-  font-family:var(--ser);font-weight:300;font-size:15px;color:#201E1B;
+  font-family:var(--sans);font-weight:300;font-size:15px;letter-spacing:.02em;color:#201E1B;
 }
 .cal-grid span{height:28.6px;display:flex;align-items:center;justify-content:center;position:relative;}
 .cal-grid span.on{
   color:#141414;
 }
 .cal-grid span.on::after{
-  content:"";position:absolute;width:25px;height:25px;border:1px solid #6E6A64;border-radius:50%;
+  content:"";position:absolute;inset:0;margin:auto;width:24px;height:24px;border:1px solid #55524D;border-radius:50%;
 }
 .cal-date{
   font-family:var(--ser);font-style:italic;font-size:19px;letter-spacing:.02em;
@@ -299,7 +303,7 @@ section{position:relative;}
 .cal-place{font-size:12.9px;color:#33312D;margin:2px 0 0;}
 .countdown{display:flex;justify-content:center;gap:30px;margin:52px 0 0;}
 .cd-cell{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:34px;}
-.cd-num{font-family:var(--ser);font-weight:300;font-size:27px;line-height:1;color:#171614;font-variant-numeric:tabular-nums;}
+.cd-num{font-family:var(--sans);font-weight:300;font-size:29px;line-height:1;letter-spacing:.01em;color:#171614;font-variant-numeric:tabular-nums;}
 .cd-lab{font-family:var(--ser);font-size:8px;letter-spacing:.19em;color:#6C6862;}
 .cd-note{font-size:11.6px;color:#57544F;margin:32px 0 0;}
 .add-cal{
@@ -568,8 +572,9 @@ section{position:relative;}
     <p class="op-k">A Letter For You</p>
     <p class="op-names">Geonho<span class="star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></span>Heejeong</p>
     <p class="op-date">April 24, 2027</p>
-    <div class="op-flap"><img src="assets/flap.png" alt=""></div>
+    <div class="op-flap"><img src="assets/flap_norm.png" alt=""></div>
     <p class="op-sign">With love, always</p>
+    <div class="op-grain" aria-hidden="true"></div>
     <div class="op-folds">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <line x1="50" y1="57.6" x2="0" y2="100" stroke="#B9B3A8" stroke-width=".10" opacity=".13"/>
@@ -587,7 +592,7 @@ section{position:relative;}
     <img class="cv-img" src="assets/cover.jpg" alt="">
     <div class="cv-shade"></div>
     <div class="cv-top"></div>
-    <div class="cv-crest" aria-hidden="true"><img src="assets/crest.png" alt=""></div>
+    <div class="cv-crest" aria-hidden="true"><img src="assets/crest_norm.png" alt=""></div>
     <p class="cv-script">Our forever begins</p>
   </div>
 </section>
