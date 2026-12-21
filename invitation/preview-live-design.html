@@ -166,6 +166,17 @@ body.opened .hero h1{opacity:1;transform:none}
 #notice strong{display:block;font-weight:600;font-size:14.5px;color:#2c2b29;margin-top:8px}
 #notice p{margin:8px auto 0;font-size:13px;color:#5f5b56;line-height:1.95}
 
+/* ══════════════ OUR WEDDING FILM ══════════════ */
+.film h2{margin-bottom:24px}
+.player{position:relative;border-radius:4px;overflow:hidden;background:#111;box-shadow:0 10px 26px rgba(60,50,40,.14)}
+.player video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}
+#filmPlay{position:absolute;inset:0;margin:auto;width:56px;height:40px;border-radius:11px;background:rgba(34,30,26,.66);color:#fff;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding-left:3px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* ══════════════ BE OUR GUEST / THROUGH YOUR EYES ══════════════ */
+.guest h2,.eyes h2{margin-bottom:22px}
+.guest-lead,.eyes-lead{font-size:13.5px;line-height:2.05;color:#46433f;margin:0 auto 4px}
+.eyes-photo{display:block;width:88%;margin:24px auto 16px;aspect-ratio:1100/620;object-fit:cover;border-radius:4px;box-shadow:0 10px 26px rgba(60,50,40,.14)}
+
 /* ══════════════ RULED SECTIONS ══════════════ */
 .ruled{border-top:1px solid #dedad3;padding-top:56px;margin-top:86px}
 
@@ -448,7 +459,16 @@ body.opened .floatbar{opacity:1;transform:none}
     <div class="date">With love</div>
   </section>
 
-  <!-- 7. FOR OUR GUESTS -->
+  <!-- 7. OUR WEDDING FILM -->
+  <section class="film" id="film">
+    <h2>Our wedding film</h2>
+    <div class="player">
+      <video id="filmVideo" playsinline preload="none" poster="assets/live-design/film-display.jpg" src="assets/live-design/film.mp4"></video>
+      <button type="button" id="filmPlay" aria-label="웨딩 영상 재생">▶</button>
+    </div>
+  </section>
+
+  <!-- 8. FOR OUR GUESTS -->
   <section class="guests" id="guests">
     <h3>For our guests</h3>
     <div class="tabs">
@@ -459,7 +479,7 @@ body.opened .floatbar{opacity:1;transform:none}
     <div id="notice"></div>
   </section>
 
-  <!-- 8. LOCATION -->
+  <!-- 9. LOCATION -->
   <section class="ruled location" id="location">
     <h3>Location</h3>
     <b class="venue25">더링크서울 트리뷰트 포트폴리오 호텔 웨딩</b>
@@ -506,7 +526,7 @@ body.opened .floatbar{opacity:1;transform:none}
     </div>
   </section>
 
-  <!-- 9. WITH GRATITUDE (accounts) -->
+  <!-- 10. WITH GRATITUDE (accounts) -->
   <section class="ruled money" id="gratitude">
     <h3>With gratitude</h3>
     <p class="lead">함께해 주시는 마음에 감사드립니다.</p>
@@ -523,7 +543,7 @@ body.opened .floatbar{opacity:1;transform:none}
     <p class="placeholder-note">시안용 자리표시자 · 실제 계좌번호는 확정 후 반영됩니다.</p>
   </section>
 
-  <!-- 10. LOVE NOTES -->
+  <!-- 11. LOVE NOTES -->
   <section class="ruled notes" id="notes">
     <h3>Love notes</h3>
     <div class="letter">
@@ -532,7 +552,28 @@ body.opened .floatbar{opacity:1;transform:none}
     </div>
   </section>
 
-  <!-- 11. WITH ALL OUR LOVE -->
+  <!-- 12. BE OUR GUEST -->
+  <section class="guest" id="guest">
+    <h2>Be our guest</h2>
+    <p class="guest-lead">더 좋은 준비를 위해 참석 여부를 전해주세요.<br>기쁜 마음으로 기다리고 있겠습니다.</p>
+    <button class="icon-link" id="rsvpBtn" type="button">
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m2.8 6 9.2 7 9.2-7"/></svg>
+      <span class="ul">참석 여부 전달</span>
+    </button>
+  </section>
+
+  <!-- 13. THROUGH YOUR EYES -->
+  <section class="eyes" id="eyes">
+    <h2>Through your eyes</h2>
+    <img class="eyes-photo" src="assets/live-design/swans.jpg" alt="스튜디오에서 촬영한 두 사람의 화보 모음">
+    <p class="eyes-lead">함께 웃었던 순간이 담긴 사진이 있다면<br>저희에게도 나누어 주세요.</p>
+    <button class="icon-link" id="shareBtn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M2.5 7h5l2-3h5l2 3h5v13h-19Z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span class="ul">사진/영상 나누기</span>
+    </button>
+  </section>
+
+  <!-- 14. WITH ALL OUR LOVE -->
   <section class="love" id="love">
     <h3>With all our love</h3>
     <div class="closing">
@@ -855,6 +896,21 @@ body.opened .floatbar{opacity:1;transform:none}
     btns.forEach(function(b){ b.addEventListener('click',function(){tab(+b.dataset.tab);}); });
     tab(0);
   })();
+
+  /* ───────────── wedding film ───────────── */
+  (function(){
+    var v=document.getElementById('filmVideo'), btn=document.getElementById('filmPlay');
+    if(!v||!btn) return;
+    btn.addEventListener('click',function(){
+      v.controls=true;
+      var pr=v.play();
+      if(pr&&pr.then){pr.then(function(){btn.hidden=true;},function(){v.controls=false;toast('영상 재생 버튼을 다시 눌러 주세요.');});}
+      else btn.hidden=true;
+    });
+    v.addEventListener('ended',function(){btn.hidden=false;v.controls=false;});
+  })();
+  document.getElementById('rsvpBtn').addEventListener('click',function(){toast('시안 미리보기 · 참석 여부 전달은 실제 청첩장에서 열립니다.');});
+  document.getElementById('shareBtn').addEventListener('click',function(){toast('시안 미리보기 · 사진 나누기는 실제 청첩장에서 열립니다.');});
 
   /* ───────────── copy buttons ───────────── */
   document.getElementById('copyAddr').addEventListener('click',function(){copyText('서울특별시 구로구 경인로 610','주소를 복사했습니다.');});
