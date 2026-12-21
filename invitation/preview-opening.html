@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6E6E5E">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>오프닝 시안 — 김건호 · 도희정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="image" href="assets/preview/bg_1_sage_plaster.png">
+<link rel="preload" as="image" href="assets/preview/flap_v.png">
+<link rel="preload" as="image" href="assets/preview/letter_card.jpg">
+<style>
+:root{
+  --script:'Great Vibes', cursive;
+  --ser:'Cormorant Garamond', 'Noto Sans KR', serif;
+  --ser-title:'Playfair Display', 'EB Garamond', serif;
+  --kr:'Pretendard', 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#4E4E43;}
+body{font-family:var(--kr);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+img{display:block;}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;}
+p{margin:0;}
+
+/* ───────────── stage & backgrounds ───────────── */
+.stage{
+  position:fixed; inset:0; overflow:hidden; z-index:1;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  --E:min(84vw, 340px);
+  --rim:14px;
+  --Hb:calc(var(--E) * .70);
+  --Wl:calc(var(--E) * .86);
+  --Hl:calc(var(--Wl) * 4 / 3);
+  --env-top:47%;
+  --rise-y:calc(var(--Hl) / 3 + 16px);
+  --dx:0px;
+  --dy:199px;
+  --zoom:2.37;
+}
+.bg{position:absolute; inset:0; background-position:center center; background-size:cover; background-repeat:no-repeat; opacity:0; transition:opacity .75s ease;}
+.bg.b1{background-image:url(assets/preview/bg_1_sage_plaster.png);}
+.bg.b2{background-image:url(assets/preview/bg_2_ivory_parchment.png);}
+.bg.b3{background-image:url(assets/preview/bg_3_dusty_blue_silk.png);}
+.bg.on{opacity:1;}
+.bg-tone{position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(26,22,15,.10) 0%, rgba(26,22,15,0) 20%, rgba(26,22,15,0) 76%, rgba(26,22,15,.16) 100%);}
+
+/* ───────────── envelope area ───────────── */
+.env-area{
+  position:absolute; left:50%; top:var(--env-top);
+  width:var(--E); height:calc(var(--Hb) + var(--rim));
+  transform:translateX(-50%);
+  z-index:5;
+}
+.env{
+  position:absolute; inset:0;
+  perspective:1150px; perspective-origin:50% 4%;
+  transform:translate3d(0,0,0); opacity:1;
+  transition:transform 1.05s cubic-bezier(.45,.05,.2,1), opacity .85s ease .16s;
+  will-change:transform, opacity;
+  z-index:3;
+}
+.stage.settle .env{transform:translate3d(0,116px,0) scale(.982); opacity:0;}
+
+/* back wall / liner — 플랩 뒤로 비치는 안감 레이어 */
+.liner{
+  position:absolute; left:0; right:0; top:0; height:calc(var(--rim) + 34px);
+  z-index:1; border-radius:6px 6px 0 0;
+  background:
+    repeating-linear-gradient(45deg, rgba(156,130,92,.36) 0 1.2px, rgba(156,130,92,0) 1.2px 9px),
+    linear-gradient(180deg, #CFBEA3 0%, #E8DAC3 48%, #D9C6A9 100%);
+  box-shadow:inset 0 9px 12px -4px rgba(60,44,22,.42), inset 0 0 0 .5px rgba(120,98,66,.25);
+}
+
+/* envelope pocket (front) */
+.pocket{
+  position:absolute; left:0; right:0; top:var(--rim); bottom:0;
+  z-index:2; border-radius:3px 3px 6px 6px; overflow:hidden;
+  background-color:#DAD6D2;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.42) 0px, rgba(255,255,255,.08) 14px, rgba(255,255,255,0) 34px),
+    linear-gradient(90deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 10%, rgba(255,255,255,0) 86%, rgba(96,80,58,.10) 100%),
+    linear-gradient(180deg, rgba(255,255,255,0) 58%, rgba(104,88,64,.10) 100%),
+    url(assets/paper_tile.png);
+  background-size:auto, auto, auto, 160px 160px;
+  background-repeat:no-repeat, no-repeat, no-repeat, repeat;
+  box-shadow:
+    0 28px 52px rgba(28,22,12,.42),
+    0 7px 16px rgba(28,22,12,.26),
+    0 1px 0 rgba(255,255,255,.25),
+    inset 0 1px 0 rgba(255,255,255,.78),
+    inset 0 -1px 0 rgba(92,76,52,.28);
+}
+.pocket::after{ /* 종이 가장자리 미세 베벨 */
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), inset 0 0 22px rgba(120,104,80,.10);
+}
+.lip-shade{
+  position:absolute; left:0; right:0; top:0; height:40px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(48,36,20,.38) 0%, rgba(48,36,20,.13) 45%, rgba(48,36,20,0) 100%);
+  opacity:0; transition:opacity .7s ease .15s;
+}
+.stage.open .lip-shade{opacity:1;}
+.env-mark{position:absolute; left:0; right:0; bottom:22px; text-align:center; pointer-events:none;}
+.env-script{
+  font-family:var(--script); font-size:23px; line-height:1.15; color:#51493D;
+  letter-spacing:.01em; text-shadow:0 1px 0 rgba(255,255,255,.65);
+}
+.env-caps{
+  margin-top:6px;
+  font-family:var(--ser); font-weight:500; font-size:7.4px; line-height:1;
+  letter-spacing:.44em; text-indent:.44em; text-transform:uppercase; color:#7E7565;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+
+/* flap (V-shaped lace flap) */
+.flap{
+  position:absolute; left:0; top:0; width:100%; aspect-ratio:1140 / 642;
+  z-index:4; transform-origin:50% 0%; transform-style:preserve-3d;
+  transform:rotateX(0deg);
+  transition:transform .90s cubic-bezier(.5,.04,.22,1);
+  will-change:transform;
+}
+.stage.open .flap{transform:rotateX(180deg);}
+.flap-face{
+  position:absolute; inset:0;
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  pointer-events:none;
+}
+.flap-face img{width:100%; height:100%; object-fit:fill;}
+.flap-back{
+  -webkit-backface-visibility:visible; backface-visibility:visible;
+  opacity:0; transition:opacity 0s linear 0s;
+}
+.stage.open .flap-back{opacity:1; transition:opacity 0s linear .44s;}
+.flap-front{filter:sepia(.10) saturate(1.03) brightness(1.02);}
+.pearl{
+  position:absolute; left:50%; top:81.5%; width:7.2%; aspect-ratio:1;
+  transform:translate(-50%,-50%); border-radius:50%;
+  background:radial-gradient(circle at 36% 30%, #ffffff 0%, #fcf7ef 16%, #efe5d5 40%, #d0c1aa 70%, #9e8e77 100%);
+  box-shadow:
+    inset -1px -2px 3px rgba(110,92,66,.38),
+    inset 1px 2px 2px rgba(255,255,255,.9),
+    0 3px 6px rgba(60,45,26,.42),
+    0 0 0 .5px rgba(150,130,98,.4);
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+}
+
+/* ───────────── letter (rising from the pocket) ───────────── */
+.clip{
+  position:absolute; left:0; right:0; bottom:var(--Hb);
+  height:130vh; overflow:hidden; z-index:6;
+}
+.stage.released .clip{overflow:visible;}
+.mover{
+  position:absolute; left:50%; bottom:0;
+  width:var(--Wl); height:var(--Hl); margin-left:calc(var(--Wl) / -2);
+  transform:translate3d(0, var(--rise-y), 0);
+  transform-origin:50% 50%;
+  transition:transform 1.0s cubic-bezier(.33,.72,.2,1);
+  will-change:transform;
+  filter:drop-shadow(0 14px 16px rgba(28,22,12,.30));
+}
+.stage.rise .mover{transform:translate3d(0,0,0);}
+.stage.settle .mover{
+  transform:translate3d(var(--dx), var(--dy), 0) scale(var(--zoom));
+  transition:transform 1.28s cubic-bezier(.22,1,.36,1);
+}
+.scene{position:absolute; inset:0; perspective:1000px; perspective-origin:50% 56%;}
+.sheet{position:absolute; inset:0; transform-style:preserve-3d;}
+.p{position:absolute; left:0; width:100%; height:calc(var(--Hl) / 3); transform-style:preserve-3d;}
+.p-bot{bottom:0;}
+.p-mid{
+  bottom:calc(var(--Hl) / 3); transform-origin:50% 100%;
+  transform:rotateX(-180deg) translateZ(-1.2px);
+  transition:transform .88s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.p-top{
+  bottom:100%; left:0; width:100%; height:100%; transform-origin:50% 100%;
+  transform:rotateX(-180deg) translateZ(-1.4px);
+  transition:transform .88s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.stage.unfold .p-mid{transform:rotateX(0deg) translateZ(0px);}
+.stage.unfold .p-top{transform:rotateX(0deg) translateZ(0px); transition-delay:.15s;}
+
+.face{
+  position:absolute; inset:0; overflow:hidden; border-radius:0;
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  background-color:#FBF8F1;
+}
+.face.back{
+  transform:rotateX(180deg);
+  background-color:#F6F1E6;
+  background-image:linear-gradient(180deg, rgba(252,249,242,.9), rgba(243,236,223,.94)), url(assets/paper_tile.png);
+  background-size:auto, 160px 160px;
+}
+.mono{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--script); font-size:30px; line-height:1; letter-spacing:.02em;
+  color:rgba(118,99,72,.26); text-shadow:0 1px 0 rgba(255,255,255,.65);
+}
+.face.front{
+  background-image:url(assets/preview/letter_card.jpg);
+  background-size:100% 300%;
+  background-repeat:no-repeat;
+}
+/* 주의: .p-top 은 .p-mid 안에 중첩돼 있으므로 자식 선택자(>)로 구분한다 */
+.p-top > .face.front{
+  background-position:0 0;
+  border-radius:10px 10px 0 0;
+  transition:border-radius 1.2s cubic-bezier(.22,1,.36,1);
+}
+.p-mid > .face.front{background-position:0 50%;}
+.p-bot > .face.front{
+  background-position:0 100%;
+  border-radius:0 0 10px 10px;
+  transition:border-radius 1.2s cubic-bezier(.22,1,.36,1);
+}
+.stage.settle .p-top > .face.front{border-radius:0;}
+.stage.settle .p-bot > .face.front{border-radius:0;}
+
+/* fold crease shading — 펼쳐지는 동안에만 보이고 다 펴지면 사라진다 */
+.p-top > .face.front::after,
+.p-mid > .face.front::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:16px; pointer-events:none;
+  background:linear-gradient(0deg, rgba(52,40,24,.15), rgba(52,40,24,0));
+  opacity:.9; transition:opacity .55s ease .42s;
+}
+.p-mid > .face.front::before,
+.p-bot > .face.front::before{
+  content:""; position:absolute; left:0; right:0; top:0; height:16px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,252,246,.34), rgba(255,252,246,0));
+  opacity:.9; transition:opacity .55s ease .42s;
+}
+.stage.unfold .p-top > .face.front::after,
+.stage.unfold .p-mid > .face.front::after,
+.stage.unfold .p-mid > .face.front::before,
+.stage.unfold .p-bot > .face.front::before{opacity:0;}
+
+/* once fully unfolded, one continuous print covers the three panels (no hairline seams) */
+.whole{
+  position:absolute; inset:0;
+  background:url(assets/preview/letter_card.jpg) center / 100% 100% no-repeat;
+  border-radius:10px; transform:translateZ(.8px);
+  opacity:0; pointer-events:none;
+  transition:opacity 0s linear 0s;
+}
+.stage.unfold .whole{opacity:1; transition:opacity .32s ease .93s, border-radius 1.2s cubic-bezier(.22,1,.36,1);}
+.stage.settle .whole{border-radius:0;}
+
+/* satin sheen sweep while unfolding */
+.sheen{position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:inherit;}
+.sheen::before{
+  content:""; position:absolute; top:-40%; bottom:-40%; left:0; width:62%;
+  background:linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.34) 42%, rgba(255,255,255,.66) 50%, rgba(255,255,255,.34) 58%, rgba(255,255,255,0) 100%);
+  transform:translateX(-190%) skewX(-14deg);
+  mix-blend-mode:soft-light;
+  opacity:0;
+}
+.stage.unfold .sheen::before{
+  opacity:1;
+  transform:translateX(310%) skewX(-14deg);
+  transition:transform 1.25s cubic-bezier(.3,.1,.24,1) .06s, opacity .2s linear .06s;
+}
+
+/* ───────────── final cover overlay ───────────── */
+.veil{
+  position:absolute; inset:0; z-index:20; pointer-events:none; opacity:0;
+  transition:opacity 1.3s ease;
+  background:
+    linear-gradient(180deg, rgba(18,15,12,.30) 0%, rgba(18,15,12,.08) 14%, rgba(18,15,12,0) 30%, rgba(18,15,12,0) 52%, rgba(18,15,12,.34) 74%, rgba(18,15,12,.74) 100%);
+  box-shadow:inset 0 0 110px rgba(14,11,8,.30);
+}
+.stage.ended .veil{opacity:1;}
+.final{
+  position:absolute; left:0; right:0; bottom:calc(120px + env(safe-area-inset-bottom));
+  z-index:30; text-align:center; pointer-events:none;
+  opacity:0; transform:translateY(12px);
+  transition:opacity 1.15s ease, transform 1.25s cubic-bezier(.22,1,.36,1);
+}
+.stage.ended .final{opacity:1; transform:none;}
+.final-names{
+  font-family:var(--script); font-weight:400;
+  font-size:clamp(40px, 12vw, 50px); line-height:1.12; letter-spacing:.01em;
+  color:#FDFAF3;
+  text-shadow:0 2px 22px rgba(16,12,8,.55), 0 1px 2px rgba(16,12,8,.35);
+}
+.final-rule{
+  width:34px; height:1px; margin:11px auto 12px;
+  background:linear-gradient(90deg, rgba(253,250,243,0), rgba(253,250,243,.75) 20%, rgba(253,250,243,.75) 80%, rgba(253,250,243,0));
+}
+.final-date{
+  font-family:var(--ser); font-weight:500;
+  font-size:12px; line-height:1; letter-spacing:.36em; text-indent:.36em;
+  color:rgba(253,250,243,.96);
+  text-shadow:0 1px 10px rgba(16,12,8,.55);
+}
+
+/* ───────────── floating test toolbar ───────────── */
+.toolbar{
+  position:absolute; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:60; display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:0 8px; pointer-events:none;
+}
+.toolbar > *{pointer-events:auto;}
+.bgswitch{
+  display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px;
+  background:rgba(250,247,240,.74);
+  -webkit-backdrop-filter:blur(16px) saturate(1.25); backdrop-filter:blur(16px) saturate(1.25);
+  box-shadow:0 10px 28px rgba(32,25,15,.22), inset 0 0 0 1px rgba(255,255,255,.62);
+}
+.bgbtn{
+  display:flex; align-items:center; gap:5px; height:30px; padding:0 10px 0 6px;
+  border-radius:999px; white-space:nowrap;
+  font-family:var(--kr); font-weight:400; font-size:10.5px; letter-spacing:-.01em;
+  color:#5C5344;
+  transition:background .28s ease, color .28s ease, box-shadow .28s ease;
+}
+.bgbtn .dot{
+  width:17px; height:17px; border-radius:50%; flex:none;
+  background-size:cover; background-position:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.72), 0 1px 2px rgba(0,0,0,.26);
+}
+.bgbtn .d1{background-image:url(assets/preview/bg_1_sage_plaster.png);}
+.bgbtn .d2{background-image:url(assets/preview/bg_2_ivory_parchment.png);}
+.bgbtn .d3{background-image:url(assets/preview/bg_3_dusty_blue_silk.png);}
+.bgbtn.on{
+  background:#332D24; color:#F8F3E8;
+  box-shadow:0 3px 9px rgba(40,30,18,.30), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.bgbtn.on .dot{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 1px 2px rgba(0,0,0,.35);}
+.replay{
+  display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 18px 0 15px;
+  border-radius:999px; pointer-events:auto;
+  background:rgba(250,247,240,.80);
+  -webkit-backdrop-filter:blur(16px) saturate(1.25); backdrop-filter:blur(16px) saturate(1.25);
+  color:#332D24; font-family:var(--kr); font-weight:400; font-size:12.5px; letter-spacing:.01em;
+  box-shadow:0 10px 28px rgba(32,25,15,.22), inset 0 0 0 1px rgba(255,255,255,.62);
+  transition:transform .18s ease, background .25s ease;
+}
+.replay:active{transform:scale(.965); background:rgba(255,253,248,.92);}
+.replay svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+
+/* instant reset (no transition while snapping back) */
+.stage.instant, .stage.instant *{transition:none !important; animation:none !important;}
+
+@media (prefers-reduced-motion: reduce){
+  .flap, .mover, .p-mid, .p-top, .env, .final, .veil{transition-duration:.01s !important;}
+  .stage.unfold .sheen::before{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" data-bg="1">
+
+  <!-- backgrounds -->
+  <div class="bg b1 on"></div>
+  <div class="bg b2"></div>
+  <div class="bg b3"></div>
+  <div class="bg-tone"></div>
+
+  <!-- envelope + letter -->
+  <div class="env-area" id="envArea">
+
+    <!-- letter rising out of the pocket (clipped at the envelope lip) -->
+    <div class="clip" id="clip">
+      <div class="mover" id="mover">
+        <div class="scene">
+          <div class="sheet">
+
+            <div class="p p-bot">
+              <div class="face front"></div>
+              <div class="face back"></div>
+            </div>
+
+            <div class="p p-mid">
+              <div class="face front"></div>
+              <div class="face back"><span class="mono">G &amp; H</span></div>
+              <div class="p p-top">
+                <div class="face front"></div>
+                <div class="face back"><span class="mono">G &amp; H</span></div>
+              </div>
+              <div class="sheen"></div>
+            </div>
+
+            <!-- 다 펴진 뒤 한 장으로 덮는 통이미지(접힘선 이음매 제거) -->
+            <div class="whole" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- envelope -->
+    <div class="env" id="env">
+      <div class="liner" aria-hidden="true"></div>
+
+      <div class="pocket">
+        <div class="lip-shade" aria-hidden="true"></div>
+        <div class="env-mark">
+          <p class="env-script">Geonho &amp; Heejung</p>
+          <p class="env-caps">Wedding Invitation</p>
+        </div>
+      </div>
+
+      <div class="flap" id="flap" aria-hidden="true">
+        <div class="flap-face flap-front">
+          <img src="assets/preview/flap_v.png" alt="">
+          <span class="pearl"></span>
+        </div>
+        <div class="flap-face flap-back">
+          <img src="assets/preview/flap_back.png" alt="">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- final cover vignette + title -->
+  <div class="veil" aria-hidden="true"></div>
+  <div class="final" id="final">
+    <p class="final-names">Geonho &amp; Heejung</p>
+    <p class="final-rule" aria-hidden="true"></p>
+    <p class="final-date">2027. 04. 24. SAT</p>
+  </div>
+
+  <!-- preview controls -->
+  <div class="toolbar" id="toolbar">
+    <div class="bgswitch" role="group" aria-label="배경 선택">
+      <button type="button" class="bgbtn on" data-bg="1" aria-pressed="true"><i class="dot d1"></i>세이지 플라스터</button>
+      <button type="button" class="bgbtn" data-bg="2" aria-pressed="false"><i class="dot d2"></i>샴페인 코튼지</button>
+      <button type="button" class="bgbtn" data-bg="3" aria-pressed="false"><i class="dot d3"></i>더스티 블루 유화</button>
+    </div>
+    <button type="button" class="replay" id="replayBtn" aria-label="다시 재생">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path d="M3.5 4.2v4.9h4.9"/></svg>
+      <span>다시 재생</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stage   = document.getElementById('stage');
+  var envArea = document.getElementById('envArea');
+  var pocket  = envArea.querySelector('.pocket');
+  var mover   = document.getElementById('mover');
+  var toolbar = document.getElementById('toolbar');
+  var replayBtn = document.getElementById('replayBtn');
+  var bgBtns  = Array.prototype.slice.call(document.querySelectorAll('.bgbtn'));
+  var bgs     = [null, document.querySelector('.bg.b1'), document.querySelector('.bg.b2'), document.querySelector('.bg.b3')];
+
+  var timers = [];
+  var currentBg = 1;
+  var started = false;
+
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function clearTimers(){ while(timers.length) clearTimeout(timers.pop()); }
+
+  /* geometry: keep the card's 3:4 ratio and grow it (transform scale) until the
+     photo area exactly covers the viewport — no ratio jump, no stretching. */
+  function measure(){
+    stage.style.removeProperty('--Hl');            // let the CSS 4:3 calc re-evaluate first
+    var W = stage.clientWidth, H = stage.clientHeight;
+    var Wl = mover.offsetWidth;
+    // 3:4 card, folded in three equal panels — snap the height to whole px (÷3) so the
+    // panel joints never show a sub-pixel hairline
+    var Hl = Math.round(mover.offsetHeight / 3) * 3;
+    stage.style.setProperty('--Hl', Hl + 'px');
+    Hl = mover.offsetHeight;
+    var rim = parseFloat(getComputedStyle(pocket).top) || 14;
+    var lipY = envArea.getBoundingClientRect().top + rim;
+    // ivory frame baked into letter_card.jpg : 45 px of 1260×1680
+    var frameX = Wl * (45 / 1260), frameY = Hl * (45 / 1680);
+    var photoW = Wl - frameX * 2, photoH = Hl - frameY * 2;
+    var zoom = Math.max(W / photoW, H / photoH);
+    var dy = (H / 2) - (lipY - Hl / 2);
+    var riseY = Hl / 3 + 16;
+    // final cover framing: ease the centre crop a touch to the left so both faces
+    // sit comfortably inside the tall phone screen (45 of 1260 source px)
+    var dx = (45 / 1260) * Wl * zoom;
+    stage.style.setProperty('--zoom', zoom.toFixed(4));
+    stage.style.setProperty('--dx', dx.toFixed(1) + 'px');
+    stage.style.setProperty('--dy', dy.toFixed(1) + 'px');
+    stage.style.setProperty('--rise-y', riseY.toFixed(1) + 'px');
+  }
+
+  function reset(){
+    clearTimers();
+    stage.classList.add('instant');
+    stage.classList.remove('open', 'rise', 'unfold', 'settle', 'released', 'ended');
+    void stage.offsetWidth;
+    stage.classList.remove('instant');
+  }
+
+  function play(lead){
+    reset();
+    later(function(){
+      stage.classList.add('open');                                // 0.00 플랩 열림 (0.90s)
+      later(function(){ stage.classList.add('rise'); }, 1050);   // 1.05 플랩 완전히 젖힌 뒤 +0.15s → 편지지 상승
+      later(function(){ stage.classList.add('unfold'); }, 1370); // 1.37 상승 중 차르르 펼침
+      later(function(){                                           // 2.52 봉투 퇴장 + 카드 풀스크린 안착
+        stage.classList.add('released');
+        stage.classList.add('settle');
+      }, 2520);
+      later(function(){ stage.classList.add('ended'); }, 3560);  // 3.56 비네팅 + 이름·날짜 페이드인
+    }, lead || 0);
+  }
+
+  function setBg(n, replay){
+    currentBg = n;
+    stage.setAttribute('data-bg', String(n));
+    for (var i = 1; i <= 3; i++) { if (bgs[i]) bgs[i].classList.toggle('on', i === n); }
+    bgBtns.forEach(function(b){
+      var on = b.getAttribute('data-bg') === String(n);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (replay) play(430);
+  }
+
+  bgBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var n = parseInt(b.getAttribute('data-bg'), 10);
+      if (n === currentBg && started) { play(60); return; }
+      setBg(n, true);
+    });
+  });
+
+  replayBtn.addEventListener('click', function(){ play(70); });
+
+  /* tapping the settled cover replays too */
+  stage.addEventListener('click', function(e){
+    if (e.target.closest && e.target.closest('.toolbar')) return;
+    if (stage.classList.contains('ended')) play(60);
+  });
+
+  window.addEventListener('resize', function(){ measure(); });
+  window.__preview = { play: play, reset: reset, setBg: setBg, measure: measure, stop: clearTimers };
+
+  measure();
+  window.addEventListener('load', measure);
+
+  // wait (briefly) for the script fonts so the envelope lettering never flashes a fallback
+  var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  var cap = new Promise(function(res){ setTimeout(res, 1600); });
+  Promise.race([fontsReady, cap]).then(function(){
+    requestAnimationFrame(function(){
+      measure();
+      started = true;
+      play(650);
+    });
+  });
+})();
+</script>
+</body>
+</html>
